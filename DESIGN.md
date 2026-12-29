@@ -15,14 +15,18 @@ All values live in `app/tokens.css`. `test/design.test.ts` fails when a colour, 
 - 48 to 64 between sections. Space separates sections. Boxes do not.
 
 ## Type
-Host Grotesk in two weights, 400 and 500.
+Host Grotesk. Three sizes, and nothing between them.
 
-| Name | Size / line | Use |
+| Name | Size / line / weight | Use |
 | --- | --- | --- |
-| Display | 32 / 40 (phone 28 / 32) | One per page |
-| Title | 20 / 24 | Page name, popup name, main numbers |
-| Body | 16 / 24 | Reading and rows |
-| Small | 14 / 24 | Labels, menu, dates |
+| Display | 32 / 40 / 500 (phone 28 / 32) | The one thing a page is about |
+| Title | 20 / 24 / 500 | Page name, popup name, main numbers |
+| Text | 15 / 24 / 400 (phone 16 / 24) | Everything else: menu, tabs, rows, labels, fields, Claude |
+
+- Medium weight (500) is only for headings and buttons. A selected item changes colour, never weight.
+- White is content. Grey is a label or something not selected. There is no third grey.
+- Never say the same thing twice on one screen.
+- Dates and dropdowns use our type, never the browser's.
 
 ## Colour
 - Greys carry the interface: ground for the menu and Claude, sheet for the work.

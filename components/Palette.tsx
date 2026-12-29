@@ -36,7 +36,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
       <input autoFocus role="combobox" aria-expanded="true" aria-controls="hits" aria-activedescendant={hits.length ? `hit${at}` : undefined} placeholder="Search or jump to" value={q} onKeyDown={key} onChange={(e) => { setQ(e.target.value); setAt(0); }} />
       {hits.length ? (
         <ul id="hits" role="listbox">
-          {hits.map(([I, name, kind], n) => <li key={kind + name + n} id={`hit${n}`} role="option" aria-selected={n === at} onMouseMove={() => setAt(n)} onClick={() => run(n)}><I size={16} /><span>{name}</span><span className="small soft">{kind}</span></li>)}
+          {hits.map(([I, name, kind], n) => <li key={kind + name + n} id={`hit${n}`} role="option" aria-selected={n === at} onMouseMove={() => setAt(n)} onClick={() => run(n)}><I size={16} /><span>{name}</span><span className="soft">{kind}</span></li>)}
         </ul>
       ) : <p className="soft">Nothing matches “{q}”.</p>}
     </dialog>

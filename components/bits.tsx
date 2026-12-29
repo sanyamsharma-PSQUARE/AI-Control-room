@@ -1,5 +1,6 @@
 "use client";
-import { DotsThree, X } from "@phosphor-icons/react";
+import { CalendarBlank, DotsThree, X } from "@phosphor-icons/react";
+import { short } from "@/lib/dates";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
 
 /** A text box that saves when you leave it, and never changes under you while you type. */
@@ -67,3 +68,16 @@ export function More({ children }: { children: ReactNode }) {
 
 export const Out = ({ href, children }: { href?: string | null; children: ReactNode }) =>
   href?.startsWith("https://") ? <a href={href} target="_blank" rel="noopener noreferrer">{children}</a> : <>{children}</>;
+
+/** A date in our own type. The browser's calendar opens on click. */
+export function DateField({ value, onPick, name, required }: { value: string | null; onPick?: (v: string | null) => void; name?: string; required?: boolean }) {
+  const [v, setV] = useState(value ?? "");
+  useEffect(() => setV(value ?? ""), [value]);
+  return (
+    <span className="pick field">
+      <span className={v ? "" : "soft"}>{v ? short(v) : "Add a date"}</span><CalendarBlank size={16} />
+      <input type="date" name={name} required={required} value={v} onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* the field still works by typing */ } }}
+        onChange={(e) => { setV(e.target.value); onPick?.(e.target.value || null); }} />
+    </span>
+  );
+}

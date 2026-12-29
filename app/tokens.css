@@ -18,12 +18,11 @@
   --veil: light-dark(#14131a40, #050408a6);
   --shadow: light-dark(#14131a26, #00000099);
 
-  /* Type: four sizes, two weights. Every line height is a multiple of 8. */
+  /* Type: one text size, one title, one display. Medium weight is only for headings and buttons. */
   --display: 500 32px/40px "Host Grotesk Variable", system-ui, sans-serif;
   --title: 500 20px/24px "Host Grotesk Variable", system-ui, sans-serif;
-  --body: 400 16px/24px "Host Grotesk Variable", system-ui, sans-serif;
-  --strong: 500 16px/24px "Host Grotesk Variable", system-ui, sans-serif;
-  --small: 400 14px/24px "Host Grotesk Variable", system-ui, sans-serif;
+  --body: 400 15px/24px "Host Grotesk Variable", system-ui, sans-serif;
+  --strong: 500 15px/24px "Host Grotesk Variable", system-ui, sans-serif;
 
   /* Space: the 8px grid */
   --s1: 8px;
@@ -52,6 +51,8 @@
 }
 @media (max-width: 760px) {
   :root {
+    --body: 400 16px/24px "Host Grotesk Variable", system-ui, sans-serif;
+    --strong: 500 16px/24px "Host Grotesk Variable", system-ui, sans-serif;
     --display: 500 28px/32px "Host Grotesk Variable", system-ui, sans-serif;
     --control: 48px;
     --edge: 16px;

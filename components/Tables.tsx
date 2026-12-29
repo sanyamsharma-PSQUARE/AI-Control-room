@@ -1,4 +1,5 @@
 "use client";
+import { CaretDown } from "@phosphor-icons/react";
 import { short } from "@/lib/dates";
 import { funnel, STEPS } from "@/lib/funnel";
 import { AutoText, Empty, Out } from "./bits";
@@ -25,8 +26,8 @@ export function Audience() {
                 {s.problems.map((p) => (
                   <tr key={p.id}>
                     <td>{p.title}</td>
-                    <td className="small soft">{p.proof} {p.sources.map((x, i) => <span key={x.url}>{i > 0 && ", "}<Out href={x.url}>{x.name}</Out></span>)}</td>
-                    <td className="small">{p.strength.replace(" proof", "")}</td>
+                    <td className="soft">{p.proof} {p.sources.map((x, i) => <span key={x.url}>{i > 0 && ", "}<Out href={x.url}>{x.name}</Out></span>)}</td>
+                    <td>{p.strength.replace(" proof", "")}</td>
                   </tr>
                 ))}
               </tbody>
@@ -46,8 +47,8 @@ export function Companies() {
           <tbody>
             {shown.map((c) => (
               <tr key={c.id}>
-                <td><Out href={c.url}>{c.name}</Out></td><td className="soft">{c.city}</td><td className="small soft">{c.fact}</td>
-                <td><select value={c.status} aria-label={`Status of ${c.name}`} onChange={(e) => act({ type: "company.status", id: c.id, status: e.target.value as (typeof STATUS)[number] })}>{STATUS.map((x) => <option key={x}>{x}</option>)}</select></td>
+                <td><Out href={c.url}>{c.name}</Out></td><td className="soft">{c.city}</td><td className="soft">{c.fact}</td>
+                <td><span className="pick"><select value={c.status} aria-label={`Status of ${c.name}`} onChange={(e) => act({ type: "company.status", id: c.id, status: e.target.value as (typeof STATUS)[number] })}>{STATUS.map((x) => <option key={x}>{x}</option>)}</select><CaretDown size={16} /></span></td>
               </tr>
             ))}
           </tbody>
@@ -66,8 +67,8 @@ export function Results() {
           <tbody>
             {STEPS.map((x, i) => (
               <tr key={x.key} className={i === weak ? "accent" : ""}>
-                <td>{x.label}{i === weak && <><br /><span className="small">Fix this first</span></>}</td>
-                {s.weeks.map((w, k) => <td key={w.start} className={`num ${k ? "soft" : "title"}`}>{w[x.key].toLocaleString("en-IN")}</td>)}
+                <td>{x.label}{i === weak && <><br /><span>Fix this first</span></>}</td>
+                {s.weeks.map((w, k) => <td key={w.start} className={`num ${k ? "soft" : ""}`}>{w[x.key].toLocaleString("en-IN")}</td>)}
                 <td className="num">{rates[i] !== null && `${+(rates[i]! * 100).toFixed(1)}%`}</td>
                 <td className="num soft">{x.goal ? `${x.goal * 100}%` : ""}</td>
               </tr>

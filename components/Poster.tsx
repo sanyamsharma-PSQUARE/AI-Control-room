@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const W = 1080, H = 1350;
 
@@ -60,14 +60,16 @@ function draw(c: HTMLCanvasElement, text: string) {
 
 export function Poster({ text }: { text: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [src, setSrc] = useState("");
   useEffect(() => {
     let on = true;
-    const paint = () => { if (on && ref.current) draw(ref.current, text); };
+    const paint = () => { if (!on || !ref.current) return; draw(ref.current, text); setSrc(ref.current.toDataURL()); };
     paint();
     Promise.all(["400 40px", "600 30px"].map((f) => document.fonts.load(`${f} "Host Grotesk Variable"`))).then(paint, () => {});
     return () => { on = false; };
   }, [text]);
-  return <canvas id="poster" ref={ref} width={W} height={H} role="img" aria-label={`Poster: ${text}`} />;
+  // Shown as a picture, because browsers shrink pictures more smoothly than a canvas
+  return <><canvas id="poster" ref={ref} width={W} height={H} hidden />{src && <img className="poster" src={src} width={W} height={H} alt={`Poster: ${text}`} />}</>;
 }
 
 export function downloadPoster() {

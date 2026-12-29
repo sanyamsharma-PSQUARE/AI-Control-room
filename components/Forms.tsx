@@ -1,7 +1,7 @@
 "use client";
 import { monday, short } from "@/lib/dates";
 import { STEPS } from "@/lib/funnel";
-import { Popup } from "./bits";
+import { DateField, Popup } from "./bits";
 import { useRoom } from "./useRoom";
 
 /** Every form in the room opens here, so they all look and work the same. */
@@ -39,7 +39,7 @@ export function Forms() {
         return true;
       }}>
         <label>What should change?<textarea name="wish" required maxLength={2000} rows={4} placeholder="Talk about steel, not cement" /></label>
-        {!s.ai && <p className="small soft">Claude is not connected yet. Your message is saved for later.</p>}
+        {!s.ai && <p className="soft">Claude is not connected yet. Your message is saved for later.</p>}
       </Popup>
     );
   if (form === "company")
@@ -64,7 +64,7 @@ export function Forms() {
         return r;
       }}>
         <div className="two">
-          <label>Week starting<input name="start" type="date" required defaultValue={monday()} /></label>
+          <label>Week starting<DateField name="start" required value={monday()} /></label>
           {STEPS.map((x) => <label key={x.key}>{x.label}<input name={x.key} type="number" min={0} step={1} inputMode="numeric" required placeholder="0" /></label>)}
         </div>
       </Popup>

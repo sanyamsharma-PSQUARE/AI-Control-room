@@ -10,10 +10,11 @@ test("colours come only from the tokens", () => {
   for (const [name, code] of screens) expect(code.match(/#[0-9a-f]{6}/gi) ?? [], name).toEqual([]);
 });
 
-test("type uses the four sizes, and every line height sits on the grid", () => {
-  expect((css.match(/font-size:[^;]+/g) ?? []).filter((v) => !v.includes("max(16px"))).toEqual([]); // phones zoom in on fields under 16px
+test("type uses the three sizes, and every line height sits on the grid", () => {
+  expect((css.match(/font-size:[^;]+/g) ?? [])).toEqual([]);
+  expect(css.match(/font-(weight|family):[^;]+/g) ?? []).toEqual([]);
   const scale = [...tokens.matchAll(/(\d+)px\/(\d+)px/g)].map((m) => [Number(m[1]), Number(m[2])]);
-  expect([...new Set(scale.map(([size]) => size))].sort((a, b) => a - b)).toEqual([14, 16, 20, 28, 32]); // 28 is the display size on a phone
+  expect([...new Set(scale.map(([size]) => size))].sort((a, b) => a - b)).toEqual([15, 16, 20, 28, 32]); // 16 and 28 are the text and display sizes on a phone
   expect(scale.filter(([, line]) => line % 8)).toEqual([]);
 });
 

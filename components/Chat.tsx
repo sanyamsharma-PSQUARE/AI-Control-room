@@ -43,18 +43,18 @@ export function Chat() {
       </header>
       <div id="feed" ref={feed} role="tabpanel">
         {tab === "activity" ? (
-          s.activity.length ? <ol className="log">{s.activity.map((l) => <li key={l.id}>{l.body}<span className="small soft" suppressHydrationWarning>{l.by === "claude" ? "Claude" : l.by === s.me ? "You" : l.by}, {when(l.createdAt)}</span></li>)}</ol>
+          s.activity.length ? <ol className="log">{s.activity.map((l) => <li key={l.id}>{l.body}<span className="soft" suppressHydrationWarning>{l.by === "claude" ? "Claude" : l.by === s.me ? "You" : l.by}, {when(l.createdAt)}</span></li>)}</ol>
             : <p className="soft">Every approval, change and draft is listed here.</p>
         ) : notes.length ? (
           notes.map((n) => (
             <div key={n.id} className="turn">
-              <div className="me">{n.ideaId && <span className="small soft">{s.ideas.find((i) => i.id === n.ideaId)?.headline}</span>}{n.body}{n.by !== s.me && <span className="small soft">{n.by}</span>}</div>
-              {n.reply ? <p className="an">{n.reply}</p> : s.job?.noteId !== n.id && <p className="small soft">{s.ai ? "Saved. Claude reads this at its next daily check." : "Saved. Claude answers when it is connected."}</p>}
+              <div className="me">{n.ideaId && <span className="soft">{s.ideas.find((i) => i.id === n.ideaId)?.headline}</span>}{n.body}{n.by !== s.me && <span className="soft">{n.by}</span>}</div>
+              {n.reply ? <p className="an">{n.reply}</p> : s.job?.noteId !== n.id && <p className="soft">{s.ai ? "Saved. Claude reads this at its next daily check." : "Saved. Claude answers when it is connected."}</p>}
             </div>
           ))
         ) : (
           <div className="start">
-            {!s.ai && <><h3>Connect Claude</h3><p className="small soft">Add your API key in Vercel as ANTHROPIC_API_KEY and redeploy. Until then, your messages are saved.</p><a className="btn" href="https://platform.claude.com" target="_blank" rel="noopener noreferrer">Get a key</a></>}
+            {!s.ai && <><h3>Connect Claude</h3><p className="soft">Add your API key in Vercel as ANTHROPIC_API_KEY and redeploy. Until then, your messages are saved.</p><a className="btn" href="https://platform.claude.com" target="_blank" rel="noopener noreferrer">Get a key</a></>}
             <ul>{(TRY[view] ?? TRY.overview!).map((x) => <li key={x}><button onClick={() => { setDraft(x); document.getElementById("saytext")?.focus(); }}>{x}</button></li>)}</ul>
           </div>
         )}

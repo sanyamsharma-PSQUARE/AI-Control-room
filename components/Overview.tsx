@@ -64,7 +64,7 @@ export function Overview() {
             <ul className="rows">
               {soon.map((p) => (
                 <li key={p.id}>
-                  <button className="row" onClick={() => openPiece(p.id)}><span className="small soft date">{short(p.postOn!)}</span><span className="grow">{KIND[p.kind]}</span></button>
+                  <button className="row" onClick={() => openPiece(p.id)}><span className="soft date">{short(p.postOn!)}</span><span className="grow">{KIND[p.kind]}</span></button>
                 </li>
               ))}
             </ul>
@@ -76,7 +76,7 @@ export function Overview() {
 }
 
 const Row = ({ title, text, of, onClick }: { title: string; text?: string; of?: "new" | "draft"; onClick: () => void }) => (
-  <li><button className="row" onClick={onClick}>{of && <State of={of} />}<span className="grow">{title}{text && <><br /><span className="small soft">{text}</span></>}</span><CaretRight size={16} /></button></li>
+  <li><button className="row" onClick={onClick}>{of && <State of={of} />}<span className="grow">{title}{text && <><br /><span className="soft">{text}</span></>}</span><CaretRight size={16} /></button></li>
 );
 
 /** The first screen of a new room. */

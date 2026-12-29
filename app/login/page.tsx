@@ -21,7 +21,7 @@ export default function Login() {
         <label>Your name<input name="name" required maxLength={40} autoComplete="name" /></label>
         <label>Room password<input name="password" type="password" required autoComplete="current-password" /></label>
         <button className="btn p" disabled={busy}>Open the room</button>
-        <p className="small accent err" role="alert">{error}</p>
+        <p className="accent err" role="alert">{error}</p>
       </form>
     </main>
   );
