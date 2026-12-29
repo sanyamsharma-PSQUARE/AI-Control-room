@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { and, desc, eq, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { log } from "./actions";
+import { today } from "./dates";
 import { getDb, newId } from "./db";
 import * as t from "./schema";
 
@@ -209,7 +210,7 @@ export const answerNote = (noteId: string) =>
       system: `${await brief()}
 Content: ${JSON.stringify(pieces.map((p) => ({ idea: p.ideaId, kind: p.kind, status: p.status, date: p.postOn })))}
 Results: ${JSON.stringify(weeks)}
-Today: ${new Date().toISOString().slice(0, 10)}
+Today: ${today()}
 
 Make the changes that the team asks for with your tools. Then reply in at most 70 words of plain text: what you changed, or your answer.`,
       check,
@@ -248,7 +249,7 @@ Make the changes that the team asks for with your tools. Then reply in at most 7
   });
 
 /** The daily run: answer waiting messages, write waiting drafts, and look for ideas on Mondays. */
-export async function dailyRun(today = new Date(), msLeft = 280_000) {
+export async function dailyRun(now = new Date(), msLeft = 280_000) {
   const db = await getDb();
   const until = Date.now() + msLeft;
   const done: string[] = [];
@@ -260,6 +261,6 @@ export async function dailyRun(today = new Date(), msLeft = 280_000) {
   for (const n of await db.select().from(t.notes).where(isNull(t.notes.reply)).orderBy(t.notes.createdAt).limit(5)) await step(() => answerNote(n.id));
   const waiting = await db.select().from(t.pieces).where(eq(t.pieces.status, "queued"));
   for (const id of [...new Set(waiting.map((p) => p.ideaId))].slice(0, 3)) await step(() => writeDrafts(id, waiting.filter((p) => p.ideaId === id).map((p) => p.kind)));
-  if (today.getUTCDay() === 1) await step(findIdeas);
+  if (now.getUTCDay() === 1) await step(findIdeas);
   return done;
 }

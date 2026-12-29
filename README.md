@@ -48,7 +48,7 @@ The daily run starts between 9:00 and 9:59 in India on Vercel's free plan (`verc
 
 ## Your own content
 
-`data/seed.json` holds your ideas, research and companies. It is not saved in GitHub. To load it into the online database, run `npm run db:seed` with `DATABASE_URL` set.
+`data/seed.json` holds your ideas, research and companies. It is not saved in GitHub. To load it, use **Import** in the setup list on the Overview page, or run `npm run db:seed` with `DATABASE_URL` set.
 
 ## Checks
 

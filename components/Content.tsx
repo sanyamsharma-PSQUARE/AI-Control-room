@@ -1,16 +1,18 @@
 "use client";
+import { Article } from "@phosphor-icons/react";
 import { useCallback, useState } from "react";
 import { short } from "@/lib/dates";
-import { AutoText } from "./bits";
+import { AutoText, Empty } from "./bits";
+import { KIND_ICON } from "./icons";
 import { downloadPoster, Poster } from "./Poster";
 import { KIND, PIECE, useRoom, type Kind, type Piece } from "./useRoom";
 
 const KINDS = Object.keys(KIND) as Kind[];
 
-export function Campaigns() {
-  const { s, piece, openPiece } = useRoom();
+function Board() {
+  const { s, piece, openPiece, go } = useRoom();
   const rows = s.ideas.filter((i) => s.pieces.some((p) => p.ideaId === i.id));
-  if (!rows.length) return <p className="soft none">Approve an idea and its poster, post, newsletter, message and film appear here.</p>;
+  if (!rows.length) return <Empty icon={Article} title="No content yet" text="Approve an idea, and its poster, post, newsletter, message and film appear here."><button className="btn p" onClick={() => go("ideas")}>Open Ideas</button></Empty>;
   return (
     <div className="scroll">
       <table style={{ minWidth: 640 }}>
@@ -33,11 +35,12 @@ export function Campaigns() {
 
 export function Content() {
   const { piece } = useRoom();
-  return <><Campaigns />{piece && <Editor key={piece.id} p={piece} />}</>;
+  return <><Board />{piece && <Editor key={piece.id} p={piece} />}</>;
 }
 
 function Editor({ p }: { p: Piece }) {
-  const { s, act, ask, say, title, busy, setDraft, go } = useRoom();
+  const { s, act, ask, say, title, busy, setDraft, setChatOpen, go } = useRoom();
+  const I = KIND_ICON[p.kind];
   const [live, setLive] = useState(p.body);
   const onLive = useCallback((v: string) => setLive(v), []);
   const set = async (status: "approved" | "live") => {
@@ -48,14 +51,15 @@ function Editor({ p }: { p: Piece }) {
   const change = () => {
     setDraft(`Change the ${KIND[p.kind].toLowerCase()} for “${title(p)}”: `);
     if (innerWidth <= 1180) go("claude");
+    else setChatOpen(true);
     setTimeout(() => document.getElementById("saytext")?.focus(), 50);
   };
   const box = <AutoText value={p.body} onLive={onLive} aria-label={`${KIND[p.kind]} text`} maxLength={8000} onSave={async (body) => { if (await act({ type: "piece.text", id: p.id, body })) say("Text saved"); }} />;
   return (
-    <div id="edit">
-      <h3>{KIND[p.kind]} <span className="soft" style={{ fontWeight: 400 }}>for {title(p)}</span></h3>
+    <div id="edit" className="card">
+      <div className="who"><span className="tile"><I size={18} /></span><h3>{KIND[p.kind]}<span className="s soft">{title(p)}</span></h3><span className={`state s ${p.status}`}>{PIECE[p.status]}</span></div>
       {!p.body ? (
-        <p className="soft" style={{ margin: "10px 0 16px" }}>
+        <p className="soft">
           {p.status === "locked" ? "Best after the poster or post gets a good response. This saves video credits." : s.ai ? "Not written yet." : "Claude writes this when it is connected."}
         </p>
       ) : p.kind === "poster" ? <div className="pw"><Poster text={live} />{box}</div> : box}

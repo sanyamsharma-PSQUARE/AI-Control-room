@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { X, type Icon } from "@phosphor-icons/react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
 
 /** A text box that saves when you leave it, and never changes under you while you type. */
 export function AutoText({ value, onSave, onLive, ...rest }: { value: string; onSave: (v: string) => void; onLive?: (v: string) => void } & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onChange">) {
@@ -13,21 +14,36 @@ export function AutoText({ value, onSave, onLive, ...rest }: { value: string; on
   );
 }
 
-/** A form that stays hidden behind a button until it is needed. */
-export function Reveal({ label, button, onSend, children }: { label: string; button: string; onSend: (f: Record<string, string>) => Promise<unknown>; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+/** A glass popup with one form. Escape, the X and a click outside close it. */
+export function Popup({ title, hint, button, onSend, onClose, children }: { title: string; hint?: string; button: string; onSend: (f: Record<string, string>) => Promise<unknown>; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [busy, setBusy] = useState(false);
+  const name = useId();
+  useEffect(() => { ref.current?.showModal(); }, []);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = e.currentTarget;
-    if (await onSend(Object.fromEntries(new FormData(form)) as Record<string, string>)) { form.reset(); setOpen(false); }
+    if (busy) return;
+    setBusy(true);
+    const ok = await onSend(Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>);
+    setBusy(false);
+    if (ok) onClose();
   }
   return (
-    <div>
-      <button className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>{label}</button>
-      {open && <form className="form" onSubmit={submit}>{children}<button className="btn p">{button}</button></form>}
-    </div>
+    <dialog ref={ref} className="glass popup" aria-labelledby={name} onClose={onClose} onMouseDown={(e) => { if (e.target === ref.current) onClose(); }}>
+      <form onSubmit={submit}>
+        <header><h2 id={name}>{title}</h2><button type="button" className="round" aria-label="Close" onClick={onClose}><X size={16} /></button></header>
+        {hint && <p className="soft">{hint}</p>}
+        {children}
+        <footer><button type="button" className="btn q" onClick={onClose}>Cancel</button><button className="btn p" disabled={busy}>{button}</button></footer>
+      </form>
+    </dialog>
   );
 }
+
+/** What a page shows before it has content: what goes here, and how to start. */
+export const Empty = ({ icon: I, title, text, children }: { icon: Icon; title: string; text: string; children?: ReactNode }) => (
+  <div className="empty"><span className="tile"><I size={22} /></span><h3>{title}</h3><p className="soft">{text}</p>{children && <div className="acts">{children}</div>}</div>
+);
 
 export const Out = ({ href, children }: { href?: string | null; children: ReactNode }) =>
   href?.startsWith("https://") ? <a href={href} target="_blank" rel="noopener noreferrer">{children}</a> : <>{children}</>;

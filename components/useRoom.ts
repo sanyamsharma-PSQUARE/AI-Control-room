@@ -8,12 +8,13 @@ export type Idea = State["ideas"][number];
 export type Piece = State["pieces"][number];
 export type Kind = Piece["kind"];
 type Ask = { job: "drafts"; ideaId: string; kinds: Kind[] } | { job: "ideas" | "companies" } | { job: "ask"; text: string; ideaId?: string };
+export type Form = "idea" | "company" | "week" | "rule" | "edit" | "change" | null;
 type Toast = { text: string; undo?: () => void } | null;
 
 export const KIND: Record<Kind, string> = { poster: "Poster", post: "Social post", newsletter: "Newsletter", message: "Message", film: "Film script" };
 export const PIECE: Record<Piece["status"], string> = { queued: "Not written", draft: "To check", approved: "Ready", locked: "After test", live: "Posted" };
 
-async function send<T>(url: string, body?: unknown): Promise<T> {
+export async function send<T>(url: string, body?: unknown): Promise<T> {
   const res = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" }).catch(() => null);
   if (res?.status === 401) location.assign("/login");
   const data = await res?.json().catch(() => null);
@@ -25,7 +26,8 @@ export function useRoomState(first: State, start: View) {
   const [s, setS] = useState(first);
   const [view, setView] = useState<View>(start);
   const [ideaId, setIdeaId] = useState<string | null>(null);
-  const [mode, setMode] = useState<"" | "edit" | "change">("");
+  const [form, setForm] = useState<Form>(null);
+  const [chatOpen, setChatOpen] = useState(true);
   const [pieceId, setPieceId] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast>(null);
   const [draft, setDraft] = useState("");
@@ -52,13 +54,13 @@ export function useRoomState(first: State, start: View) {
     return () => clearTimeout(t);
   }, [toast]);
   useEffect(() => {
-    const back = () => { const v = location.pathname.slice(1) || "overview"; if (isView(v)) setView(v); setMode(""); };
+    const back = () => { const v = location.pathname.slice(1) || "overview"; if (isView(v)) setView(v); setForm(null); };
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);
   }, []);
 
   const go = useCallback((v: View) => {
-    setMode("");
+    setForm(null);
     setView(v);
     const path = v === "overview" ? "/" : `/${v}`;
     if (location.pathname !== path) history.pushState(null, "", path);
@@ -96,7 +98,8 @@ export function useRoomState(first: State, start: View) {
   const stop = useCallback(async (i: Idea) => {
     if (await act({ type: "idea.status", id: i.id, status: "stopped" })) say("Stopped", () => act({ type: "idea.status", id: i.id, status: i.status }));
   }, [act, say]);
-  const openIdea = (id: string, m: typeof mode = "") => { go("ideas"); setIdeaId(id); setMode(m); };
+  const openIdea = (id: string) => { go("ideas"); setIdeaId(id); };
+  const askChange = (id: string) => { setIdeaId(id); setForm("change"); };
   const openPiece = (id: string) => { go("content"); setPieceId(id); };
 
   const need = s.ideas.filter((i) => i.status === "new");
@@ -104,7 +107,7 @@ export function useRoomState(first: State, start: View) {
   const idea = s.ideas.find((i) => i.id === ideaId) ?? need[0] ?? s.ideas[0];
   const piece = s.pieces.find((p) => p.id === pieceId);
   const title = (p: Piece) => s.ideas.find((i) => i.id === p.ideaId)?.headline ?? "";
-  return { s, view, go, busy, act, ask, say, toast, setToast, need, check, idea, setIdeaId, mode, setMode, piece, title, openIdea, openPiece, approve, stop, draft, setDraft };
+  return { s, view, go, busy, act, ask, say, toast, setToast, need, check, idea, setIdeaId, form, setForm, chatOpen, setChatOpen, askChange, refresh, piece, title, openIdea, openPiece, approve, stop, draft, setDraft };
 }
 
 export const RoomContext = createContext<ReturnType<typeof useRoomState> | null>(null);

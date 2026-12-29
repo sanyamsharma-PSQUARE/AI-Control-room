@@ -1,7 +1,8 @@
 "use client";
-import { iso, monday, short } from "@/lib/dates";
+import { Buildings, ChartLineUp, ListChecks, MagnifyingGlass } from "@phosphor-icons/react";
+import { short } from "@/lib/dates";
 import { funnel, STEPS } from "@/lib/funnel";
-import { AutoText, Out, Reveal } from "./bits";
+import { AutoText, Empty, Out } from "./bits";
 import { useRoom } from "./useRoom";
 
 const BUYER = [["pays", "Who pays"], ["feels", "Who feels the problem"], ["fit", "A good fit"], ["avoid", "Leave out"]] as const;
@@ -33,17 +34,16 @@ export function Audience() {
               </tbody>
             </table>
           </div>
-        ) : <p className="soft none">No research yet.</p>}
+        ) : <Empty icon={MagnifyingGlass} title="No research yet" text="Problems of your buyers appear here, each with its proof." />}
       </div>
     </>
   );
 }
 
 export function Companies() {
-  const { s, act, say } = useRoom();
+  const { s, act, setForm } = useRoom();
+  if (!s.companies.length) return <Empty icon={Buildings} title="No companies yet" text={s.ai ? "Claude can find real contractors with a link for every fact, or add one you know." : "Add the ones you already know. When Claude is connected, it can find more."}><button className="btn p" onClick={() => setForm("company")}>Add company</button></Empty>;
   return (
-    <>
-      {s.companies.length ? (
         <table id="coT">
           <thead><tr><th>Company</th><th>City</th><th>True fact</th><th>Status</th></tr></thead>
           <tbody>
@@ -55,31 +55,22 @@ export function Companies() {
             ))}
           </tbody>
         </table>
-      ) : <p className="soft">No companies yet. Press Find companies, or add one you know.</p>}
-      <div className="sec">
-        <Reveal label="Add one yourself" button="Add company" onSend={async (f) => { const r = await act({ type: "company.add", name: f.name, city: f.city, fact: f.fact }); if (r) say("Company added"); return r; }}>
-          <label>Company<input name="name" required maxLength={120} /></label>
-          <label>City<input name="city" maxLength={80} /></label>
-          <label>One true fact, such as a new project<input name="fact" maxLength={300} /></label>
-        </Reveal>
-      </div>
-    </>
   );
 }
 
 export function Results() {
-  const { s, act, say } = useRoom();
+  const { s, setForm } = useRoom();
   const { rates, weak } = funnel(s.weeks[0]);
+  if (!s.weeks.length) return <Empty icon={ChartLineUp} title="No numbers yet" text="Add one week after your first posts. The room then shows the one step to fix first."><button className="btn p" onClick={() => setForm("week")}>Add week</button></Empty>;
   return (
-    <>
       <div className="scroll">
         <table style={{ minWidth: 520 }}>
-          <thead><tr><th>Step</th>{s.weeks.length ? s.weeks.map((w) => <th key={w.start}>{short(w.start)}</th>) : <th>No weeks yet</th>}<th>Rate now</th><th>Goal</th></tr></thead>
+          <thead><tr><th>Step</th>{s.weeks.map((w) => <th key={w.start}>{short(w.start)}</th>)}<th>Rate now</th><th>Goal</th></tr></thead>
           <tbody>
             {STEPS.map((x, i) => (
               <tr key={x.key} className={i === weak ? "lil" : ""}>
                 <td>{x.label}{i === weak && <><br /><span className="s">Fix this first</span></>}</td>
-                {s.weeks.length ? s.weeks.map((w, k) => <td key={w.start} style={k ? undefined : { fontSize: 22 }}>{w[x.key].toLocaleString("en-IN")}</td>) : <td className="soft">0</td>}
+                {s.weeks.map((w, k) => <td key={w.start} style={k ? undefined : { fontSize: 20 }}>{w[x.key].toLocaleString("en-IN")}</td>)}
                 <td className="s">{rates[i] !== null && `${+(rates[i]! * 100).toFixed(1)}%`}</td>
                 <td className="s soft">{x.goal ? `${x.goal * 100}%` : ""}</td>
               </tr>
@@ -87,35 +78,20 @@ export function Results() {
           </tbody>
         </table>
       </div>
-      <div className="sec">
-        <Reveal label="Add this week" button="Save week" onSend={async (f) => {
-          const r = await act({ type: "week.save", start: f.start, reach: +f.reach, enquiries: +f.enquiries, calls: +f.calls, proposals: +f.proposals, clients: +f.clients });
-          if (r) say("Week saved");
-          return r;
-        }}>
-          <div className="two">
-            <label>Week starting<input name="start" type="date" required defaultValue={iso(monday())} /></label>
-            {STEPS.map((x) => <label key={x.key}>{x.label}<input name={x.key} type="number" min={0} step={1} inputMode="numeric" required /></label>)}
-          </div>
-        </Reveal>
-      </div>
-    </>
   );
 }
 
 export function Rules() {
-  const { s, act, say } = useRoom();
+  const { s, act, say, setForm } = useRoom();
+  if (!s.rules.length) return <Empty icon={ListChecks} title="No rules yet" text="Say what you like and what you never want. Claude reads the rules before every job."><button className="btn p" onClick={() => setForm("rule")}>New rule</button></Empty>;
   return (
-    <>
-      <ul>
-        {s.rules.map((r) => (
-          <li key={r.id} className="li" style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
-            <span>{r.body}</span>
-            <button className="btn q" onClick={async () => { if (await act({ type: "rule.remove", id: r.id })) say("Rule removed", () => act({ type: "rule.add", body: r.body })); }}>Remove</button>
-          </li>
-        ))}
-      </ul>
-      <div className="sec"><Reveal label="Add a rule" button="Add rule" onSend={(f) => act({ type: "rule.add", body: f.body })}><label>Rule<input name="body" required maxLength={240} /></label></Reveal></div>
-    </>
+    <ul className="list">
+      {s.rules.map((r) => (
+        <li key={r.id}>
+          <span className="name">{r.body}</span>
+          <button className="btn q" onClick={async () => { if (await act({ type: "rule.remove", id: r.id })) say("Rule removed", () => act({ type: "rule.add", body: r.body })); }}>Remove</button>
+        </li>
+      ))}
+    </ul>
   );
 }

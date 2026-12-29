@@ -3,8 +3,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
 import { Action, runAction } from "@/lib/actions";
 import { answerNote, Busy, dailyRun, findCompanies, findIdeas, saveNote, Stopped, writeDrafts } from "@/lib/ai";
 import { makeToken, readToken, same } from "@/lib/auth";
-import { monday, iso } from "@/lib/dates";
+import { addDays, greeting, monday, today } from "@/lib/dates";
 import { getDb } from "@/lib/db";
+import { Import, runImport } from "@/lib/import";
 import { funnel } from "@/lib/funnel";
 import * as t from "@/lib/schema";
 import { readState } from "@/lib/state";
@@ -61,6 +62,16 @@ describe("the board", () => {
     await go({ type: "buyer.set", field: "pays", value: "Owner" });
     await go({ type: "buyer.set", field: "fit", value: "3 sites" });
     expect((await readState("Asha")).buyer).toEqual({ pays: "Owner", fit: "3 sites" });
+  });
+  test("a file can be imported twice without copies, and a bad file changes nothing", async () => {
+    const file = Import.parse({ ideas: [{ id: "a", headline: "One" }], pieces: [{ id: "a-post", ideaId: "a", kind: "post", status: "draft", body: "Hi" }], rules: [{ id: "r", body: "Be true" }] });
+    await runImport(file, "Asha");
+    await go({ type: "idea.edit", id: "a", headline: "Mine", hook: "" });
+    await runImport(file, "Asha");
+    const s = await readState("Asha");
+    expect(s.ideas.map((i) => i.headline)).toEqual(["Mine"]);
+    expect(s.pieces).toHaveLength(1);
+    expect(Import.safeParse({ companies: [{ id: "x", name: "X", url: "javascript:alert(1)" }] }).success).toBe(false);
   });
   test("a week can be corrected, and bad input is refused", async () => {
     const w = { type: "week.save", start: "2026-12-28", reach: 100, enquiries: 1, calls: 1, proposals: 0, clients: 0 } as const;
@@ -160,8 +171,11 @@ describe("numbers", () => {
     expect(funnel({ reach: 100, enquiries: 5, calls: 5, proposals: 5, clients: 5 }).weak).toBe(-1);
     expect(funnel(undefined).weak).toBe(-1);
   });
-  test("the week starts on Monday, also on a Sunday", () => {
-    expect(iso(monday(0, new Date(2027, 0, 3)))).toBe("2026-12-28");
-    expect(iso(monday(1, new Date(2026, 11, 28)))).toBe("2027-01-04");
+  test("days follow India, and the week starts on Monday", () => {
+    expect(today(new Date("2026-12-28T20:00:00Z"))).toBe("2026-12-29");
+    expect(greeting(new Date("2026-12-29T03:30:00Z"))).toBe("Good morning");
+    expect(monday(0, "2027-01-03")).toBe("2026-12-28");
+    expect(monday(1, "2026-12-28")).toBe("2027-01-04");
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
   });
 });
