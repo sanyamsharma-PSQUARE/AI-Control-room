@@ -1,0 +1,22 @@
+{
+ "buyer": {
+  "pays": "",
+  "feels": "",
+  "fit": "",
+  "avoid": ""
+ },
+ "problems": [],
+ "ideas": [],
+ "rules": [
+  {
+   "id": "r1",
+   "body": "Use only true facts about a company.",
+   "by": "claude"
+  },
+  {
+   "id": "r2",
+   "body": "Nothing is posted or sent before one of us says yes.",
+   "by": "claude"
+  }
+ ]
+}

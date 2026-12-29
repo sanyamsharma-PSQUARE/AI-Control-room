@@ -1,0 +1,111 @@
+"use client";
+import { createContext, use, useCallback, useEffect, useRef, useState } from "react";
+import type { Action } from "@/lib/actions";
+import type { State } from "@/lib/state";
+import { isView, type View } from "@/lib/views";
+
+export type Idea = State["ideas"][number];
+export type Piece = State["pieces"][number];
+export type Kind = Piece["kind"];
+type Ask = { job: "drafts"; ideaId: string; kinds: Kind[] } | { job: "ideas" | "companies" } | { job: "ask"; text: string; ideaId?: string };
+type Toast = { text: string; undo?: () => void } | null;
+
+export const KIND: Record<Kind, string> = { poster: "Poster", post: "Social post", newsletter: "Newsletter", message: "Message", film: "Film script" };
+export const PIECE: Record<Piece["status"], string> = { queued: "Not written", draft: "To check", approved: "Ready", locked: "After test", live: "Posted" };
+
+async function send<T>(url: string, body?: unknown): Promise<T> {
+  const res = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" }).catch(() => null);
+  if (res?.status === 401) location.assign("/login");
+  const data = await res?.json().catch(() => null);
+  if (!res?.ok) throw new Error(data?.error ?? "No connection. Try again.");
+  return data;
+}
+
+export function useRoomState(first: State, start: View) {
+  const [s, setS] = useState(first);
+  const [view, setView] = useState<View>(start);
+  const [ideaId, setIdeaId] = useState<string | null>(null);
+  const [mode, setMode] = useState<"" | "edit" | "change">("");
+  const [pieceId, setPieceId] = useState<string | null>(null);
+  const [toast, setToast] = useState<Toast>(null);
+  const [draft, setDraft] = useState("");
+  const order = useRef(0);
+
+  const refresh = useCallback(async () => {
+    const mine = ++order.current;
+    const next = await send<State>("/api/state");
+    if (mine === order.current) setS(next); // an older answer never replaces a newer one
+  }, []);
+  const say = useCallback((text: string, undo?: () => void) => setToast({ text, undo }), []);
+
+  // Live updates: more often while Claude works, and none while the tab is hidden
+  const busy = !!s.job;
+  useEffect(() => {
+    const tick = () => { if (!document.hidden) refresh().catch(() => {}); };
+    const t = setInterval(tick, busy ? 2000 : 5000);
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", tick); };
+  }, [busy, refresh]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 6000);
+    return () => clearTimeout(t);
+  }, [toast]);
+  useEffect(() => {
+    const back = () => { const v = location.pathname.slice(1) || "overview"; if (isView(v)) setView(v); setMode(""); };
+    addEventListener("popstate", back);
+    return () => removeEventListener("popstate", back);
+  }, []);
+
+  const go = useCallback((v: View) => {
+    setMode("");
+    setView(v);
+    const path = v === "overview" ? "/" : `/${v}`;
+    if (location.pathname !== path) history.pushState(null, "", path);
+  }, []);
+  /** Saves one change. Returns null when it did not work. */
+  const act = useCallback(async (a: Action) => {
+    try {
+      const r = await send<{ id?: string }>("/api/actions", a);
+      await refresh();
+      return r;
+    } catch (e) {
+      say((e as Error).message);
+      return null;
+    }
+  }, [refresh, say]);
+  /** Gives Claude a job. The room shows progress while it runs. */
+  const ask = useCallback(async (a: Ask) => {
+    const early = setTimeout(() => refresh().catch(() => {}), 500);
+    try {
+      say((await send<{ message: string }>("/api/ai", a)).message);
+    } catch (e) {
+      say((e as Error).message);
+    } finally {
+      clearTimeout(early);
+      refresh().catch(() => {});
+    }
+  }, [refresh, say]);
+
+  const approve = useCallback(async (i: Idea) => {
+    const before = i.status;
+    if (!(await act({ type: "idea.status", id: i.id, status: "approved" }))) return;
+    say(s.ai ? "Approved. Claude is writing the drafts." : "Approved", () => act(before === "new" || before === "change" ? { type: "idea.unapprove", id: i.id } : { type: "idea.status", id: i.id, status: before }));
+    if (s.ai && !busy && !s.pieces.some((p) => p.ideaId === i.id)) ask({ job: "drafts", ideaId: i.id, kinds: ["poster", "post", "newsletter", "message"] });
+  }, [act, ask, say, s.ai, s.pieces, busy]);
+  const stop = useCallback(async (i: Idea) => {
+    if (await act({ type: "idea.status", id: i.id, status: "stopped" })) say("Stopped", () => act({ type: "idea.status", id: i.id, status: i.status }));
+  }, [act, say]);
+  const openIdea = (id: string, m: typeof mode = "") => { go("ideas"); setIdeaId(id); setMode(m); };
+  const openPiece = (id: string) => { go("content"); setPieceId(id); };
+
+  const need = s.ideas.filter((i) => i.status === "new");
+  const check = s.pieces.filter((p) => p.status === "draft");
+  const idea = s.ideas.find((i) => i.id === ideaId) ?? need[0] ?? s.ideas[0];
+  const piece = s.pieces.find((p) => p.id === pieceId);
+  const title = (p: Piece) => s.ideas.find((i) => i.id === p.ideaId)?.headline ?? "";
+  return { s, view, go, busy, act, ask, say, toast, setToast, need, check, idea, setIdeaId, mode, setMode, piece, title, openIdea, openPiece, approve, stop, draft, setDraft };
+}
+
+export const RoomContext = createContext<ReturnType<typeof useRoomState> | null>(null);
+export const useRoom = () => use(RoomContext)!;
