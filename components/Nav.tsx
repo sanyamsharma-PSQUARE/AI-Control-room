@@ -1,22 +1,21 @@
 "use client";
-import { CaretUpDown, DotsThree, LinkSimple, SignOut } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { CaretUpDown, DotsThree, LinkSimple, MagnifyingGlass, SignOut } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
 import { VIEWS, type View } from "@/lib/views";
 import { VIEW_ICON } from "./icons";
 import { Mark } from "./Mark";
 import { useRoom } from "./useRoom";
 
-const GROUPS: View[][] = [["overview", "ideas", "content"], ["audience", "companies", "results"], ["rules"]];
-const label = (v: View) => VIEWS.find(([k]) => k === v)![1];
+const GROUPS: [string, View[]][] = [["Work", ["overview", "ideas", "content"]], ["Market", ["audience", "companies", "results"]], ["Setup", ["rules"]]];
 
 function Item({ v }: { v: View }) {
   const { view, go, need, check } = useRoom();
   const I = VIEW_ICON[v];
   const n = v === "ideas" ? need.length : v === "content" ? check.length : 0;
   return (
-    <a href={v === "overview" ? "/" : `/${v}`} aria-current={v === view ? "page" : undefined}
+    <a className="item" href={v === "overview" ? "/" : `/${v}`} aria-current={v === view ? "page" : undefined}
       onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); document.querySelector<HTMLElement>("#more:popover-open")?.hidePopover(); go(v); }}>
-      <I size={19} weight={v === view ? "fill" : "regular"} /><span>{label(v)}</span>{!!n && <i aria-label={`${n} waiting`}>{n}</i>}
+      <I size={16} /><span>{VIEWS.find(([k]) => k === v)![1]}</span>{!!n && <i aria-label={`${n} waiting`}>{n}</i>}
     </a>
   );
 }
@@ -26,27 +25,29 @@ function Account() {
   const invite = () => navigator.clipboard.writeText(location.origin).then(() => say("Link copied. Send it with the room password."), () => say(`Send this link: ${location.origin}`));
   return (
     <>
-      <p><b>{s.me}</b><br /><span className="s soft">Signed in to the Psquare room</span></p>
-      <button onClick={invite}><LinkSimple size={18} />Copy link for a teammate</button>
-      <button onClick={() => fetch("/api/login", { method: "DELETE" }).then(() => location.assign("/login"))}><SignOut size={18} />Sign out</button>
+      <p><b>{s.me}</b><br /><span className="soft">Signed in to the Psquare room</span></p>
+      <button onClick={invite}><LinkSimple size={16} />Copy link for a teammate</button>
+      <button onClick={() => fetch("/api/login", { method: "DELETE" }).then(() => location.assign("/login"))}><SignOut size={16} />Sign out</button>
     </>
   );
 }
 
 export function Nav() {
-  const { s, view } = useRoom();
+  const { s, view, setSearch } = useRoom();
   const more = useRef<HTMLDivElement>(null);
-  const initials = s.me.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const [mac, setMac] = useState(false);
+  useEffect(() => { setMac(/Mac|iPhone|iPad/.test(navigator.userAgent)); }, []);
   useEffect(() => { more.current?.hidePopover?.(); }, [view]);
   return (
     <aside id="rail">
-      <h1 className="brand"><Mark />PSQUARE</h1>
-      <nav aria-label="Pages">{GROUPS.map((g) => <div key={g[0]}>{g.map((v) => <Item key={v} v={v} />)}</div>)}</nav>
-      <button id="me" popoverTarget="account"><span className="face">{initials}</span><span className="who">{s.me}<br /><span className="s soft">Account</span></span><CaretUpDown size={16} /></button>
+      <p className="brand"><Mark />PSQUARE</p>
+      <button className="item find" onClick={() => setSearch(true)}><MagnifyingGlass size={16} /><span>Search</span><kbd>{mac ? "⌘ K" : "Ctrl K"}</kbd></button>
+      <nav aria-label="Pages">{GROUPS.map(([name, list]) => <section key={name} aria-label={name}>{list.map((v) => <Item key={v} v={v} />)}</section>)}</nav>
+      <button id="me" className="item" popoverTarget="account"><span className="face">{s.me[0].toUpperCase()}</span><span>{s.me}</span><CaretUpDown size={16} /></button>
       <div id="account" popover="auto" className="glass menu"><Account /></div>
-      <nav id="tabs" className="glass" aria-label="Main pages">
+      <nav id="tabbar" className="glass" aria-label="Main pages">
         {(["overview", "ideas", "content", "claude"] as View[]).map((v) => <Item key={v} v={v} />)}
-        <button popoverTarget="more"><DotsThree size={19} weight="bold" /><span>More</span></button>
+        <button popoverTarget="more"><DotsThree size={16} /><span>More</span></button>
       </nav>
       <div id="more" ref={more} popover="auto" className="glass menu">{(["audience", "companies", "results", "rules"] as View[]).map((v) => <Item key={v} v={v} />)}<hr /><Account /></div>
     </aside>

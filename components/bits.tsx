@@ -1,5 +1,5 @@
 "use client";
-import { X, type Icon } from "@phosphor-icons/react";
+import { DotsThree, X } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
 
 /** A text box that saves when you leave it, and never changes under you while you type. */
@@ -31,7 +31,7 @@ export function Popup({ title, hint, button, onSend, onClose, children }: { titl
   return (
     <dialog ref={ref} className="glass popup" aria-labelledby={name} onClose={onClose} onMouseDown={(e) => { if (e.target === ref.current) onClose(); }}>
       <form onSubmit={submit}>
-        <header><h2 id={name}>{title}</h2><button type="button" className="round" aria-label="Close" onClick={onClose}><X size={16} /></button></header>
+        <header><h2 className="title" id={name}>{title}</h2><button type="button" className="round" aria-label="Close" onClick={onClose}><X size={16} /></button></header>
         {hint && <p className="soft">{hint}</p>}
         {children}
         <footer><button type="button" className="btn q" onClick={onClose}>Cancel</button><button className="btn p" disabled={busy}>{button}</button></footer>
@@ -41,9 +41,29 @@ export function Popup({ title, hint, button, onSend, onClose, children }: { titl
 }
 
 /** What a page shows before it has content: what goes here, and how to start. */
-export const Empty = ({ icon: I, title, text, children }: { icon: Icon; title: string; text: string; children?: ReactNode }) => (
-  <div className="empty"><span className="tile"><I size={22} /></span><h3>{title}</h3><p className="soft">{text}</p>{children && <div className="acts">{children}</div>}</div>
+export const Empty = ({ title, text, children }: { title: string; text: string; children?: ReactNode }) => (
+  <div className="empty"><h2 className="title">{title}</h2><p className="soft">{text}</p>{children && <div className="acts">{children}</div>}</div>
 );
+
+/** Less common actions wait behind three dots, so the main one stays clear. */
+export function More({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const out = (e: Event) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); ref.current?.querySelector("button")?.focus(); } };
+    document.addEventListener("pointerdown", out);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  return (
+    <div className="more" ref={ref}>
+      <button className="round" aria-label="More actions" aria-expanded={open} onClick={() => setOpen(!open)}><DotsThree size={20} /></button>
+      {open && <div className="glass menu" onClick={() => setOpen(false)}>{children}</div>}
+    </div>
+  );
+}
 
 export const Out = ({ href, children }: { href?: string | null; children: ReactNode }) =>
   href?.startsWith("https://") ? <a href={href} target="_blank" rel="noopener noreferrer">{children}</a> : <>{children}</>;

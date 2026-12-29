@@ -68,3 +68,7 @@ The tests use a stand-in for Claude, so they need no key and cost nothing.
 | `lib/ai.ts` | Everything Claude does, and its limits |
 | `lib/actions.ts` | Every change a person can make |
 | `lib/schema.ts` | The database tables |
+
+## Design
+
+The rules for every screen are in [DESIGN.md](DESIGN.md).

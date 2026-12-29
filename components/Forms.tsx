@@ -39,7 +39,7 @@ export function Forms() {
         return true;
       }}>
         <label>What should change?<textarea name="wish" required maxLength={2000} rows={4} placeholder="Talk about steel, not cement" /></label>
-        {!s.ai && <p className="s soft">Claude is not connected yet. Your message is saved for later.</p>}
+        {!s.ai && <p className="small soft">Claude is not connected yet. Your message is saved for later.</p>}
       </Popup>
     );
   if (form === "company")

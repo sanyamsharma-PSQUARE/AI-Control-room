@@ -1,0 +1,60 @@
+/* The Psquare design system. Every colour, size and space in the app comes from here. See DESIGN.md. */
+:root {
+  color-scheme: dark light;
+
+  /* Colour. Neutrals carry the interface. The accent only means "selected" or "needs you". */
+  --ground: light-dark(#f1f0f3, #08080a);
+  --sheet: light-dark(#ffffff, #0f0f12);
+  --raised: light-dark(#f4f3f6, #1a1a1e);
+  --ink: light-dark(#14131a, #f5f5f6);
+  --soft: light-dark(#5a5761, #96949d);
+  --line: light-dark(#14131a1a, #ffffff14);
+  --accent: light-dark(#6d2a9c, #d6b2e2);
+  --action: light-dark(#330152, #fafaf8);
+  --on-action: light-dark(#fafaf8, #14131a);
+  --glass: light-dark(#ffffffd1, #1c1c20c7);
+  --glass-thick: light-dark(#fbfafcf5, #1c1c20f5);
+  --glass-edge: light-dark(#14131a1f, #ffffff1f);
+  --veil: light-dark(#14131a40, #050408a6);
+  --shadow: light-dark(#14131a26, #00000099);
+
+  /* Type: four sizes, two weights. Every line height is a multiple of 8. */
+  --display: 500 32px/40px "Host Grotesk Variable", system-ui, sans-serif;
+  --title: 500 20px/24px "Host Grotesk Variable", system-ui, sans-serif;
+  --body: 400 16px/24px "Host Grotesk Variable", system-ui, sans-serif;
+  --strong: 500 16px/24px "Host Grotesk Variable", system-ui, sans-serif;
+  --small: 400 14px/24px "Host Grotesk Variable", system-ui, sans-serif;
+
+  /* Space: the 8px grid */
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 32px;
+  --s5: 40px;
+  --s6: 48px;
+  --s8: 64px;
+
+  /* Shape */
+  --r1: 8px;
+  --r2: 12px;
+  --r3: 16px;
+  --pill: 999px;
+  --control: 40px;
+
+  /* Layout: one 64px header line, one 32px page edge, six columns with 24px between */
+  --bar: 64px;
+  --edge: 32px;
+  --gap: 24px;
+
+  /* Motion: only to show what changed */
+  --fast: 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  --slow: 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (max-width: 760px) {
+  :root {
+    --display: 500 28px/32px "Host Grotesk Variable", system-ui, sans-serif;
+    --control: 48px;
+    --edge: 16px;
+    --gap: 16px;
+  }
+}

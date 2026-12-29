@@ -8,6 +8,13 @@ export type Idea = State["ideas"][number];
 export type Piece = State["pieces"][number];
 export type Kind = Piece["kind"];
 type Ask = { job: "drafts"; ideaId: string; kinds: Kind[] } | { job: "ideas" | "companies" } | { job: "ask"; text: string; ideaId?: string };
+/** The small round tabs under the path. The first one opens by default. */
+export const TABS: Partial<Record<View, [string, string][]>> = {
+  ideas: [["all", "All"], ["new", "To decide"], ["approved", "Approved"], ["stopped", "Stopped"]],
+  content: [["board", "Board"], ["calendar", "Calendar"]],
+  audience: [["buyer", "Buyer"], ["problems", "Problems"]],
+  companies: [["all", "All"], ["check", "To check"], ["fit", "Good fit"], ["touch", "In touch"]],
+};
 export type Form = "idea" | "company" | "week" | "rule" | "edit" | "change" | null;
 type Toast = { text: string; undo?: () => void } | null;
 
@@ -28,15 +35,20 @@ export function useRoomState(first: State, start: View) {
   const [ideaId, setIdeaId] = useState<string | null>(null);
   const [form, setForm] = useState<Form>(null);
   const [chatOpen, setChatOpen] = useState(true);
+  const [search, setSearch] = useState(false);
+  const [picked, setTab] = useState("");
+  const tab = picked || (TABS[view]?.[0][0] ?? "");
   const [pieceId, setPieceId] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast>(null);
   const [draft, setDraft] = useState("");
-  const order = useRef(0);
+  const latest = useRef(0);
+  // The floating window would cover the page on a smaller screen
+  useEffect(() => { if (innerWidth <= 1280) setChatOpen(false); }, []);
 
   const refresh = useCallback(async () => {
-    const mine = ++order.current;
+    const mine = ++latest.current;
     const next = await send<State>("/api/state");
-    if (mine === order.current) setS(next); // an older answer never replaces a newer one
+    if (mine === latest.current) setS(next); // an older answer never replaces a newer one
   }, []);
   const say = useCallback((text: string, undo?: () => void) => setToast({ text, undo }), []);
 
@@ -54,13 +66,14 @@ export function useRoomState(first: State, start: View) {
     return () => clearTimeout(t);
   }, [toast]);
   useEffect(() => {
-    const back = () => { const v = location.pathname.slice(1) || "overview"; if (isView(v)) setView(v); setForm(null); };
+    const back = () => { const v = location.pathname.slice(1) || "overview"; if (isView(v)) setView(v); setForm(null); setTab(""); };
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);
   }, []);
 
   const go = useCallback((v: View) => {
     setForm(null);
+    setTab("");
     setView(v);
     const path = v === "overview" ? "/" : `/${v}`;
     if (location.pathname !== path) history.pushState(null, "", path);
@@ -78,6 +91,7 @@ export function useRoomState(first: State, start: View) {
   }, [refresh, say]);
   /** Gives Claude a job. The room shows progress while it runs. */
   const ask = useCallback(async (a: Ask) => {
+    if (innerWidth > 1280) setChatOpen(true);
     const early = setTimeout(() => refresh().catch(() => {}), 500);
     try {
       say((await send<{ message: string }>("/api/ai", a)).message);
@@ -103,11 +117,12 @@ export function useRoomState(first: State, start: View) {
   const openPiece = (id: string) => { go("content"); setPieceId(id); };
 
   const need = s.ideas.filter((i) => i.status === "new");
-  const check = s.pieces.filter((p) => p.status === "draft");
+  const order = Object.keys(KIND);
+  const check = s.pieces.filter((p) => p.status === "draft").sort((a, b) => a.ideaId.localeCompare(b.ideaId) || order.indexOf(a.kind) - order.indexOf(b.kind));
   const idea = s.ideas.find((i) => i.id === ideaId) ?? need[0] ?? s.ideas[0];
-  const piece = s.pieces.find((p) => p.id === pieceId);
+  const piece = s.pieces.find((p) => p.id === pieceId) ?? check[0] ?? s.pieces[0];
   const title = (p: Piece) => s.ideas.find((i) => i.id === p.ideaId)?.headline ?? "";
-  return { s, view, go, busy, act, ask, say, toast, setToast, need, check, idea, setIdeaId, form, setForm, chatOpen, setChatOpen, askChange, refresh, piece, title, openIdea, openPiece, approve, stop, draft, setDraft };
+  return { s, view, go, busy, act, ask, say, toast, setToast, need, check, idea, setIdeaId, form, setForm, chatOpen, setChatOpen, search, setSearch, tab, setTab, askChange, refresh, piece, title, openIdea, openPiece, approve, stop, draft, setDraft };
 }
 
 export const RoomContext = createContext<ReturnType<typeof useRoomState> | null>(null);
