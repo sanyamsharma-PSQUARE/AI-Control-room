@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { Action, runAction } from "@/lib/actions";
-import { answerNote, Busy, dailyRun, findCompanies, findIdeas, saveNote, Stopped, writeDrafts } from "@/lib/ai";
+import { answerNote, Busy, dailyRun, findCompanies, findIdeas, findPlaces, saveNote, Stopped, writeDrafts } from "@/lib/ai";
 import { makeToken, readToken, same } from "@/lib/auth";
 import { addDays, greeting, monday, today } from "@/lib/dates";
 import { getDb } from "@/lib/db";
@@ -24,7 +24,29 @@ beforeAll(async () => {
 afterAll(() => claude.close());
 beforeEach(async () => {
   const db = await getDb();
-  for (const x of [t.job, t.notes, t.pieces, t.ideas, t.companies, t.rules, t.activity, t.weeks, t.settings]) await db.delete(x);
+  for (const x of [t.job, t.notes, t.pieces, t.ideas, t.places, t.companies, t.rules, t.activity, t.weeks, t.settings]) await db.delete(x);
+});
+
+describe("places", () => {
+  test("Claude adds places to check, skips known ones and cannot approve them", async () => {
+    await go({ type: "place.add", name: "LinkedIn" });
+    const p = (name: string) => ({ name, who: "Owners", how: "Post", proof: "p", url: "https://a.b", status: "Works" });
+    claude.use(() => ({ content: [useTool("save_places", { places: [p("linkedin"), p("Trade fairs")] })] }));
+    await findPlaces();
+    expect((await readState("Asha")).places.map((x) => [x.name, x.status])).toEqual([["LinkedIn", "To check"], ["Trade fairs", "To check"]]);
+  });
+  test("a piece gets a place, and a place keeps its enquiries", async () => {
+    await go({ type: "place.add", name: "LinkedIn" });
+    const id = await newIdea();
+    await go({ type: "idea.status", id, status: "approved" });
+    const place = (await readState("Asha")).places[0].id;
+    await go({ type: "piece.place", id: `${id}-post`, placeId: place });
+    await go({ type: "place.enquiries", id: place, enquiries: 4 });
+    const s = await readState("Asha");
+    expect(s.pieces.find((x) => x.kind === "post")!.placeId).toBe(place);
+    expect(s.places[0].enquiries).toBe(4);
+    await expect(go({ type: "piece.place", id: `${id}-post`, placeId: "nope" })).rejects.toThrow();
+  });
 });
 
 describe("sign in", () => {

@@ -9,7 +9,7 @@ const TRY: Partial<Record<View, string[]>> = {
   overview: ["What should we do next?", "What should we post this week?"],
   ideas: ["Find 3 new ideas", "Make this headline sharper"],
   content: ["Plan the dates for this week", "Check the drafts against our rules"],
-  audience: ["Find proof for a new problem"],
+  audience: ["Which place should we try first?", "Who should we not sell to?"],
   companies: ["Find 10 more contractors"],
 };
 

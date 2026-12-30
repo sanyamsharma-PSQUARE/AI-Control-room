@@ -76,8 +76,8 @@ async function agent(o: { system: string; messages: Anthropic.MessageParam[]; to
 
 async function brief() {
   const db = await getDb();
-  const [rules, problems, ideas, buyer] = await Promise.all([
-    db.select().from(t.rules), db.select().from(t.problems), db.select().from(t.ideas),
+  const [rules, problems, ideas, places, buyer] = await Promise.all([
+    db.select().from(t.rules), db.select().from(t.problems), db.select().from(t.ideas), db.select().from(t.places),
     db.select().from(t.settings).where(eq(t.settings.key, "buyer")),
   ]);
   return `You run marketing for Psquare, an Indian company that builds personalised software around how one company works. It has 50+ clients. The first industry is construction in India.
@@ -89,6 +89,7 @@ ${rules.map((r) => `- ${r.body}`).join("\n") || "- none yet"}
 
 Buyer: ${JSON.stringify(buyer[0]?.value ?? {})}
 Problems: ${JSON.stringify(problems.map((p) => ({ id: p.id, title: p.title, proof: p.proof })))}
+Places where the audience is: ${JSON.stringify(places.map((p) => ({ name: p.name, who: p.who, how: p.how, status: p.status, enquiries: p.enquiries })))}
 Ideas: ${JSON.stringify(ideas.map((i) => ({ id: i.id, headline: i.headline, hook: i.hook, status: i.status, score: i.score })))}`;
 }
 
@@ -186,6 +187,36 @@ export const findCompanies = () =>
     if (!saved) throw new Error("No new company was found");
     await log(`Added ${saved} ${saved > 1 ? "companies" : "company"} to check`, "claude");
     return `${saved} ${saved > 1 ? "companies" : "company"} to check`;
+  });
+
+export const findPlaces = () =>
+  withJob("Finding places", null, async (check) => {
+    const db = await getDb();
+    const known = new Set((await db.select({ n: t.places.name }).from(t.places)).map((p) => p.n.toLowerCase()));
+    let saved = 0, called = false;
+    const Place = z.object({
+      name: z.string().trim().min(1).max(80).describe("One platform, association, group, event or website"),
+      who: z.string().trim().max(200).describe("Which of our buyers are there"),
+      how: z.string().trim().max(300).describe("One polite way to reach them there. No bulk messages"),
+      proof: z.string().trim().max(400).describe("What the page shows, and what is still not known"),
+      url: https.describe("The page that proves it"),
+    });
+    await agent({
+      system: await brief(), search: true, check, enough: () => called,
+      messages: [{ role: "user", content: `Search the web for 5 places, online or offline, where our buyer in India really spends time. Prefer places we can use for free. Leave out: ${[...known].join(", ") || "none"}. Then call save_places once.` }],
+      tools: [tool("save_places", "Save places for the team to check", z.object({ places: z.array(Place).min(1).max(8) }), async (d) => {
+        called = true;
+        for (const p of d.places) {
+          if (known.has(p.name.toLowerCase())) continue;
+          known.add(p.name.toLowerCase());
+          await db.insert(t.places).values({ id: newId(), ...p, by: "claude" });
+          saved++;
+        }
+      })],
+    });
+    if (!saved) throw new Error("No new place was found");
+    await log(`Added ${saved} place${saved > 1 ? "s" : ""} to check`, "claude");
+    return `${saved} place${saved > 1 ? "s" : ""} to check`;
   });
 
 export async function saveNote(body: string, by: string, ideaId?: string) {

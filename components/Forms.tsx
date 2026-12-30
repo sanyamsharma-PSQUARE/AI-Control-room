@@ -50,6 +50,14 @@ export function Forms() {
         <label>One true fact, such as a new project<textarea name="fact" maxLength={300} rows={2} /></label>
       </Popup>
     );
+  if (form === "place")
+    return (
+      <Popup title="Add a place" hint="Somewhere your buyers already spend time, online or offline." button="Add place" onClose={onClose} onSend={async (f) => { const r = await act({ type: "place.add", name: f.name, who: f.who, how: f.how }); if (r) say("Place added"); return r; }}>
+        <label>Place<input name="name" required maxLength={80} placeholder="Builders' association in Mohali" /></label>
+        <label>Who is there<input name="who" maxLength={200} /></label>
+        <label>How we reach them<textarea name="how" maxLength={300} rows={2} /></label>
+      </Popup>
+    );
   if (form === "rule")
     return (
       <Popup title="New rule" hint="Claude follows this in everything it writes." button="Add rule" onClose={onClose} onSend={async (f) => { const r = await act({ type: "rule.add", body: f.body }); if (r) say("Rule added"); return r; }}>

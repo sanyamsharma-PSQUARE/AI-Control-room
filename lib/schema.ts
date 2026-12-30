@@ -4,6 +4,7 @@ export const KINDS = ["poster", "post", "newsletter", "message", "film"] as cons
 export const IDEA_STATUS = ["new", "change", "approved", "stopped"] as const;
 export const PIECE_STATUS = ["queued", "locked", "draft", "approved", "live"] as const;
 export const COMPANY_STATUS = ["To check", "Good fit", "Contacted", "Replied", "Demo", "Leave out"] as const;
+export const PLACE_STATUS = ["To check", "Trying", "Works", "Later", "Stopped"] as const;
 
 const now = (name: string) => timestamp(name, { withTimezone: true, mode: "string" }).notNull().defaultNow();
 
@@ -23,6 +24,20 @@ export const ideas = pgTable("ideas", {
   createdAt: now("created_at"),
 });
 
+/** Where the audience is, and how we reach them there. */
+export const places = pgTable("places", {
+  id: text().primaryKey(),
+  name: text().notNull(),
+  who: text().notNull().default(""),
+  how: text().notNull().default(""),
+  proof: text().notNull().default(""),
+  url: text(),
+  status: text({ enum: PLACE_STATUS }).notNull().default("To check"),
+  enquiries: integer().notNull().default(0),
+  by: text().notNull(),
+  createdAt: now("created_at"),
+});
+
 export const pieces = pgTable(
   "pieces",
   {
@@ -32,6 +47,7 @@ export const pieces = pgTable(
     status: text({ enum: PIECE_STATUS }).notNull().default("queued"),
     body: text().notNull().default(""),
     postOn: date("post_on", { mode: "string" }),
+    placeId: text("place_id").references(() => places.id, { onDelete: "set null" }),
     createdAt: now("created_at"),
   },
   (t) => [unique("one_piece_per_kind").on(t.ideaId, t.kind)],

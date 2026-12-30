@@ -7,15 +7,16 @@ import { isView, type View } from "@/lib/views";
 export type Idea = State["ideas"][number];
 export type Piece = State["pieces"][number];
 export type Kind = Piece["kind"];
-type Ask = { job: "drafts"; ideaId: string; kinds: Kind[] } | { job: "ideas" | "companies" } | { job: "ask"; text: string; ideaId?: string };
+type Ask = { job: "drafts"; ideaId: string; kinds: Kind[] } | { job: "ideas" | "companies" | "places" } | { job: "ask"; text: string; ideaId?: string };
 /** The small round tabs under the path. The first one opens by default. */
 export const TABS: Partial<Record<View, [string, string][]>> = {
   ideas: [["all", "All"], ["new", "To decide"], ["approved", "Approved"], ["stopped", "Stopped"]],
   content: [["board", "Board"], ["calendar", "Calendar"]],
-  audience: [["buyer", "Buyer"], ["problems", "Problems"]],
+  audience: [["buyer", "Buyer"], ["problems", "Problems"], ["places", "Places"]],
+  results: [["funnel", "All"], ["place", "By place"]],
   companies: [["all", "All"], ["check", "To check"], ["fit", "Good fit"], ["touch", "In touch"]],
 };
-export type Form = "idea" | "company" | "week" | "rule" | "edit" | "change" | null;
+export type Form = "idea" | "company" | "place" | "week" | "rule" | "edit" | "change" | null;
 type Toast = { text: string; undo?: () => void } | null;
 
 export const KIND: Record<Kind, string> = { poster: "Poster", post: "Social post", newsletter: "Newsletter", message: "Message", film: "Film script" };

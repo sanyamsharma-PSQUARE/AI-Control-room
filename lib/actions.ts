@@ -17,6 +17,10 @@ export const Action = z.discriminatedUnion("type", [
   z.object({ type: z.literal("piece.text"), id, body: z.string().max(8000) }),
   z.object({ type: z.literal("piece.status"), id, status: z.enum(["draft", "approved", "live"]) }),
   z.object({ type: z.literal("piece.date"), id, postOn: day.nullable() }),
+  z.object({ type: z.literal("piece.place"), id, placeId: id.nullable() }),
+  z.object({ type: z.literal("place.add"), name: line(80).min(1), who: line(200).default(""), how: line(300).default("") }),
+  z.object({ type: z.literal("place.status"), id, status: z.enum(t.PLACE_STATUS) }),
+  z.object({ type: z.literal("place.enquiries"), id, enquiries: count }),
   z.object({ type: z.literal("company.add"), name: line(120).min(1), city: line(80).default(""), fact: line(300).default("") }),
   z.object({ type: z.literal("company.status"), id, status: z.enum(t.COMPANY_STATUS) }),
   z.object({ type: z.literal("buyer.set"), field: z.enum(["pays", "feels", "fit", "avoid"]), value: line(400) }),
@@ -84,6 +88,21 @@ export async function runAction(a: z.output<typeof Action>, by: string): Promise
     }
     case "piece.date":
       one(await db.update(t.pieces).set({ postOn: a.postOn }).where(eq(t.pieces.id, a.id)).returning());
+      return {};
+    case "piece.place":
+      if (a.placeId) one(await db.select().from(t.places).where(eq(t.places.id, a.placeId)));
+      one(await db.update(t.pieces).set({ placeId: a.placeId }).where(eq(t.pieces.id, a.id)).returning());
+      return {};
+    case "place.add":
+      await db.insert(t.places).values({ id: newId(), name: a.name, who: a.who, how: a.how, by });
+      return {};
+    case "place.status": {
+      const p = one(await db.update(t.places).set({ status: a.status }).where(eq(t.places.id, a.id)).returning());
+      await log(`Set the place “${p.name}” to ${a.status}`, by);
+      return {};
+    }
+    case "place.enquiries":
+      one(await db.update(t.places).set({ enquiries: a.enquiries }).where(eq(t.places.id, a.id)).returning());
       return {};
     case "company.add":
       await db.insert(t.companies).values({ id: newId(), name: a.name, city: a.city, fact: a.fact, by });

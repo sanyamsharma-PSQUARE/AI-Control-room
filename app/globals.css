@@ -37,6 +37,9 @@ input:focus, textarea:focus, select:focus { outline: 0; border-color: var(--acce
 .pick select + svg { position: absolute; right: 0; }
 .pick input { position: absolute; inset: 0; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
 .pick.field { min-height: var(--control); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r1); }
+.pick.field select { width: 168px; text-overflow: ellipsis; }
+.pick.field select + svg { right: 12px; }
+.count { appearance: textfield; width: 88px; min-height: var(--s4); margin: -4px 0; padding: 0 var(--s1); }
 .pick:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4) var(--gap); }
 
@@ -148,6 +151,7 @@ td { border-top: 1px solid var(--line); padding: var(--s2) var(--gap) var(--s2) 
 
 /* Content */
 #edit .bar { margin: var(--s1) 0 var(--s3); display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+#edit .bar .acts { margin: 0; gap: var(--s3); }
 #edit .bar label { display: flex; color: var(--soft); align-items: center; gap: var(--s1); white-space: nowrap; }
 #edit textarea { min-height: 192px; padding: var(--s2); border-radius: var(--r2); }
 #edit .acts { margin-top: var(--s2); }
@@ -246,9 +250,9 @@ td { border-top: 1px solid var(--line); padding: var(--s2) var(--gap) var(--s2) 
   #week li { min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); padding: var(--s1) 0; border-top-width: 1px; }
   #week li > span { width: 72px; white-space: nowrap; }
   #week button { width: auto; margin: 0; }
-  #coT thead { display: none; }
-  #coT tr { display: block; border-top: 1px solid var(--line); padding: var(--s2) 0; }
-  #coT td { display: block; border: 0; padding: 4px 0; }
+  .stack thead { display: none; }
+  .stack tr { display: block; border-top: 1px solid var(--line); padding: var(--s2) 0; }
+  .stack td { display: block; border: 0; padding: 4px 0; }
 }
 @media (max-width: 1280px) {
   #room[data-chat="open"] { grid-template-columns: 240px minmax(0, 1fr); }

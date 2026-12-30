@@ -6,7 +6,7 @@ import { VIEW_ICON } from "./icons";
 import { Mark } from "./Mark";
 import { useRoom } from "./useRoom";
 
-const GROUPS: [string, View[]][] = [["Work", ["overview", "ideas", "content"]], ["Market", ["audience", "companies", "results"]], ["Setup", ["rules"]]];
+const GROUPS: [string, View[]][] = [["Overview", ["overview"]], ["Market", ["audience", "companies"]], ["Work", ["ideas", "content", "results"]], ["Setup", ["rules"]]];
 
 function Item({ v }: { v: View }) {
   const { view, go, need, check } = useRoom();

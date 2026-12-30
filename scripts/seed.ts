@@ -14,6 +14,7 @@ await add(t.problems, s.problems);
 await add(t.ideas, s.ideas);
 await add(t.pieces, s.pieces);
 await add(t.companies, s.companies);
+await add(t.places, s.places);
 await add(t.rules, s.rules);
 await add(t.activity, s.activity);
 console.log(`Added the content of ${file}`);

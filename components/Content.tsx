@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useState } from "react";
 import { short } from "@/lib/dates";
-import { AutoText, DateField, Empty, More } from "./bits";
+import { AutoText, Choose, DateField, Empty, More } from "./bits";
 import { downloadPoster, Poster } from "./Poster";
 import { State } from "./State";
 import { KIND, PIECE, useRoom, type Kind, type Piece } from "./useRoom";
@@ -74,9 +74,16 @@ function Editor({ p }: { p: Piece }) {
     <section id="edit" className="sec">
       <div className="bar">
         <h2>{KIND[p.kind]}</h2>
+        <div className="acts">
+        {!!s.places.length && (
+          <label>Where
+            <Choose className="field" value={p.placeId ?? ""} options={[["", "Choose a place"], ...s.places.filter((x) => x.status !== "Stopped" || x.id === p.placeId).map((x): [string, string] => [x.id, x.name])]} onPick={async (v) => { if (await act({ type: "piece.place", id: p.id, placeId: v || null })) say(v ? "Place saved" : "Place removed"); }} />
+          </label>
+        )}
         <label>Post on
           <DateField value={p.postOn} onPick={async (postOn) => { if (await act({ type: "piece.date", id: p.id, postOn })) say(postOn ? `Planned for ${short(postOn)}` : "Date removed"); }} />
         </label>
+        </div>
       </div>
       {!p.body ? <p className="soft">{p.status === "locked" ? "Best after the poster or post gets a good response. This saves video credits." : s.ai ? "Not written yet." : "Claude writes this when it is connected."}</p>
         : p.kind === "poster" ? <div className="grid"><div className="g2"><Poster text={live} /></div><div className="g4">{box}{acts}</div></div> : box}

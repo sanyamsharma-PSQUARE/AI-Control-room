@@ -1,5 +1,5 @@
 "use client";
-import { CalendarBlank, DotsThree, X } from "@phosphor-icons/react";
+import { CalendarBlank, CaretDown, DotsThree, X } from "@phosphor-icons/react";
 import { short } from "@/lib/dates";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
 
@@ -81,3 +81,10 @@ export function DateField({ value, onPick, name, required }: { value: string | n
     </span>
   );
 }
+
+/** A dropdown in our own type. */
+export const Choose = ({ value, options, onPick, label, className = "" }: { value: string; options: readonly (readonly [string, string])[]; onPick: (v: string) => void; label?: string; className?: string }) => (
+  <span className={`pick ${className}`}>
+    <select value={value} aria-label={label} onChange={(e) => onPick(e.target.value)}>{options.map(([v, name]) => <option key={v} value={v}>{name}</option>)}</select><CaretDown size={16} />
+  </span>
+);

@@ -25,9 +25,9 @@ export function Room({ first, start }: { first: State; start: View }) {
     return () => removeEventListener("keydown", key);
   }, [setSearch]);
   const Page = PAGES[view];
-  const add = ADD[view];
+  const add: [Form, string] | undefined = view === "audience" && tab === "places" && s.places.length ? ["place", "Add place"] : view === "results" && (tab === "place" || !s.weeks.length) ? undefined : ADD[view];
   // One main button per screen: the page itself, an empty page, or this bar has it
-  const rows = ({ overview: s.ideas, ideas: s.ideas, content: s.pieces, companies: s.companies, results: s.weeks, rules: s.rules, audience: [1] } as Partial<Record<View, unknown[]>>)[view];
+  const rows = ({ overview: s.ideas, ideas: s.ideas, content: s.pieces, companies: s.companies, results: s.weeks.length || s.places.length ? [1] : [], rules: s.rules, audience: [1] } as Partial<Record<View, unknown[]>>)[view];
   const main = view !== "overview" && view !== "ideas";
   const tabs = rows?.length ? TABS[view] : undefined;
   return (
