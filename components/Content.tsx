@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { AutoText, Empty } from "./bits";
 import { PieceActs, PieceFields } from "./Piece";
 import { Poster } from "./Poster";
+import { Preview } from "./Preview";
 import { State } from "./State";
 import { KIND, PIECE, useRoom, type Kind, type Piece } from "./useRoom";
 import { Week } from "./Week";
@@ -10,10 +11,10 @@ import { Week } from "./Week";
 const KINDS = Object.keys(KIND) as Kind[];
 
 export function Content() {
-  const { s, piece, go, tab } = useRoom();
+  const { s, piece, go, tab, editing } = useRoom();
   if (!s.pieces.length) return <Empty title="No content yet" text="Approve an idea, and its poster, post, newsletter, message and film appear here."><button className="btn p" onClick={() => go("ideas")}>Open Ideas</button></Empty>;
   if (tab === "calendar") return <Week />;
-  return <><Board />{piece && <Editor key={piece.id} p={piece} />}</>;
+  return <><Board />{piece && (editing ? <Editor key={piece.id} p={piece} /> : <section className="sec"><Preview /></section>)}</>;
 }
 
 function Board() {
@@ -39,11 +40,11 @@ function Board() {
 }
 
 function Editor({ p }: { p: Piece }) {
-  const { s, act, say, openPreview } = useRoom();
+  const { s, act, say, openPiece } = useRoom();
   const [live, setLive] = useState(p.body);
   const onLive = useCallback((v: string) => setLive(v), []);
   const box = <AutoText value={p.body} onLive={onLive} aria-label={`${KIND[p.kind]} text`} maxLength={8000} onSave={async (body) => { if (await act({ type: "piece.text", id: p.id, body })) say("Text saved"); }} />;
-  const acts = <PieceActs p={p} text={live}>{(p.body || p.kind === "film") && <button className="btn" onClick={() => openPreview(p.id)}>Preview</button>}</PieceActs>;
+  const acts = <PieceActs p={p} text={live}><button className="btn" onClick={() => openPiece(p.id)}>Preview</button></PieceActs>;
   return (
     <section id="edit" className="sec">
       <div className="bar"><h2>{KIND[p.kind]}</h2><div className="acts"><PieceFields p={p} /></div></div>

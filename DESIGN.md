@@ -36,6 +36,7 @@ Host Grotesk. Three sizes, and nothing between them.
 
 ## Preview
 - A piece is shown on the surface where people meet it: a feed post, an email, a chat, a phone screen.
+- Content shows it under the board as soon as a piece is picked. Edit swaps it for the text.
 - That paper is always light, even in the dark theme. We never draw another company's logo.
 
 ## Shape

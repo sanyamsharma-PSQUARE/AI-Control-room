@@ -12,7 +12,7 @@ import { KIND, PIECE, useRoom, type Piece } from "./useRoom";
 
 /** Shows one piece the way people will see it, with the decision beside it. */
 export function Preview() {
-  const { s, piece: p, title, check, openPiece, openPreview, go } = useRoom();
+  const { s, view, piece: p, title, check, openPiece, openPreview, go } = useRoom();
   if (!p) return <p className="soft">Nothing to show yet. <button className="link" onClick={() => go("content")}>Open Content</button></p>;
   const next = check.find((x) => x.id !== p.id);
   const poster = s.pieces.find((x) => x.ideaId === p.ideaId && x.kind === "poster")?.body ?? "";
@@ -29,9 +29,9 @@ export function Preview() {
       <aside className="g2">
         <h2>{title(p)}</h2>
         <p className="now"><State of={p.status} />{PIECE[p.status]}</p>
-        <PieceActs p={p}><button className="btn" onClick={() => openPiece(p.id)}>Edit</button></PieceActs>
+        <PieceActs p={p}><button className="btn" onClick={() => openPiece(p.id, true)}>Edit</button></PieceActs>
         <div className="fields"><PieceFields p={p} />{p.kind === "film" && <VideoLink p={p} />}</div>
-        {next && <button className="row" onClick={() => openPreview(next.id)}><span className="grow"><span className="soft">Next to check</span><br />{KIND[next.kind]}{next.ideaId !== p.ideaId && `, ${title(next)}`}</span><CaretRight size={16} /></button>}
+        {next && <button className="row" onClick={() => (view === "content" ? openPiece : openPreview)(next.id)}><span className="grow"><span className="soft">Next to check</span><br />{KIND[next.kind]}{next.ideaId !== p.ideaId && `, ${title(next)}`}</span><CaretRight size={16} /></button>}
       </aside>
     </div>
   );

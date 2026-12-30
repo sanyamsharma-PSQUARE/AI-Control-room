@@ -40,6 +40,7 @@ export function useRoomState(first: State, start: View, startPiece?: string) {
   const [picked, setTab] = useState("");
   const tab = picked || (TABS[view]?.[0][0] ?? "");
   const [pieceId, setPieceId] = useState<string | null>(startPiece ?? null);
+  const [editing, setEditing] = useState(false);
   const [toast, setToast] = useState<Toast>(null);
   const [draft, setDraft] = useState("");
   const latest = useRef(0);
@@ -115,7 +116,8 @@ export function useRoomState(first: State, start: View, startPiece?: string) {
   }, [act, say]);
   const openIdea = (id: string) => { go("ideas"); setIdeaId(id); };
   const askChange = (id: string) => { setIdeaId(id); setForm("change"); };
-  const openPiece = (id: string) => { go("content"); setPieceId(id); };
+  /** Shows a piece under the board: how it looks, or its text to edit. */
+  const openPiece = (id: string, edit = false) => { go("content"); setPieceId(id); setEditing(edit); };
   const openPreview = (id: string) => {
     setForm(null); setTab(""); setPieceId(id); setView("preview");
     if (location.pathname !== `/preview/${id}`) history.pushState(null, "", `/preview/${id}`);
@@ -128,7 +130,7 @@ export function useRoomState(first: State, start: View, startPiece?: string) {
   const idea = s.ideas.find((i) => i.id === ideaId) ?? need[0] ?? s.ideas[0];
   const piece = s.pieces.find((p) => p.id === pieceId) ?? check[0] ?? s.pieces[0];
   const title = (p: Piece) => s.ideas.find((i) => i.id === p.ideaId)?.headline ?? "";
-  return { s, view, go, busy, act, ask, say, toast, setToast, need, check, idea, setIdeaId, form, setForm, chatOpen, setChatOpen, search, setSearch, tab, setTab, askChange, refresh, piece, title, openIdea, openPiece, openPreview, approve, stop, draft, setDraft };
+  return { s, view, go, busy, act, ask, say, toast, setToast, need, check, idea, setIdeaId, form, setForm, chatOpen, setChatOpen, search, setSearch, tab, setTab, askChange, refresh, piece, title, openIdea, editing, openPiece, openPreview, approve, stop, draft, setDraft };
 }
 
 export const RoomContext = createContext<ReturnType<typeof useRoomState> | null>(null);

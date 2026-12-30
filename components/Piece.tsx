@@ -7,7 +7,7 @@ import { KIND, useRoom, type Piece } from "./useRoom";
 
 /** The decision and the other actions of one piece. The editor and the preview share it. */
 export function PieceActs({ p, text = p.body, children }: { p: Piece; text?: string; children?: ReactNode }) {
-  const { s, act, ask, say, title, busy, setDraft, setChatOpen, go } = useRoom();
+  const { s, act, ask, say, title, busy, setDraft, setChatOpen, go, view, openPreview } = useRoom();
   const has = !!p.body || !!p.videoUrl;
   const set = async (status: "approved" | "live") => {
     const before = p.status === "approved" ? "approved" : "draft";
@@ -29,6 +29,7 @@ export function PieceActs({ p, text = p.body, children }: { p: Piece; text?: str
       {children}
       {has && (
         <More>
+          {view === "content" && <button onClick={() => openPreview(p.id)}>Open full page</button>}
           {p.status !== "live" && <button onClick={change}>Ask for a change</button>}
           {p.kind === "poster" && <button onClick={downloadPoster}>Download</button>}
           {p.body && <button onClick={copy}>Copy text</button>}
