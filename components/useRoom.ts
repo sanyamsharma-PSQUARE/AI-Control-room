@@ -30,7 +30,7 @@ export async function send<T>(url: string, body?: unknown): Promise<T> {
   return data;
 }
 
-export function useRoomState(first: State, start: View) {
+export function useRoomState(first: State, start: View, startPiece?: string) {
   const [s, setS] = useState(first);
   const [view, setView] = useState<View>(start);
   const [ideaId, setIdeaId] = useState<string | null>(null);
@@ -39,7 +39,7 @@ export function useRoomState(first: State, start: View) {
   const [search, setSearch] = useState(false);
   const [picked, setTab] = useState("");
   const tab = picked || (TABS[view]?.[0][0] ?? "");
-  const [pieceId, setPieceId] = useState<string | null>(null);
+  const [pieceId, setPieceId] = useState<string | null>(startPiece ?? null);
   const [toast, setToast] = useState<Toast>(null);
   const [draft, setDraft] = useState("");
   const latest = useRef(0);
@@ -67,7 +67,7 @@ export function useRoomState(first: State, start: View) {
     return () => clearTimeout(t);
   }, [toast]);
   useEffect(() => {
-    const back = () => { const v = location.pathname.slice(1) || "overview"; if (isView(v)) setView(v); setForm(null); setTab(""); };
+    const back = () => { const [v = "", id] = location.pathname.slice(1).split("/"); const at = v || "overview"; if (isView(at)) setView(at); if (id) setPieceId(id); setForm(null); setTab(""); };
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);
   }, []);
@@ -116,6 +116,11 @@ export function useRoomState(first: State, start: View) {
   const openIdea = (id: string) => { go("ideas"); setIdeaId(id); };
   const askChange = (id: string) => { setIdeaId(id); setForm("change"); };
   const openPiece = (id: string) => { go("content"); setPieceId(id); };
+  const openPreview = (id: string) => {
+    setForm(null); setTab(""); setPieceId(id); setView("preview");
+    if (location.pathname !== `/preview/${id}`) history.pushState(null, "", `/preview/${id}`);
+    document.getElementById("scroll")?.scrollTo(0, 0);
+  };
 
   const need = s.ideas.filter((i) => i.status === "new");
   const order = Object.keys(KIND);
@@ -123,7 +128,7 @@ export function useRoomState(first: State, start: View) {
   const idea = s.ideas.find((i) => i.id === ideaId) ?? need[0] ?? s.ideas[0];
   const piece = s.pieces.find((p) => p.id === pieceId) ?? check[0] ?? s.pieces[0];
   const title = (p: Piece) => s.ideas.find((i) => i.id === p.ideaId)?.headline ?? "";
-  return { s, view, go, busy, act, ask, say, toast, setToast, need, check, idea, setIdeaId, form, setForm, chatOpen, setChatOpen, search, setSearch, tab, setTab, askChange, refresh, piece, title, openIdea, openPiece, approve, stop, draft, setDraft };
+  return { s, view, go, busy, act, ask, say, toast, setToast, need, check, idea, setIdeaId, form, setForm, chatOpen, setChatOpen, search, setSearch, tab, setTab, askChange, refresh, piece, title, openIdea, openPiece, openPreview, approve, stop, draft, setDraft };
 }
 
 export const RoomContext = createContext<ReturnType<typeof useRoomState> | null>(null);

@@ -47,6 +47,7 @@ export const pieces = pgTable(
     status: text({ enum: PIECE_STATUS }).notNull().default("queued"),
     body: text().notNull().default(""),
     postOn: date("post_on", { mode: "string" }),
+    videoUrl: text("video_url"),
     placeId: text("place_id").references(() => places.id, { onDelete: "set null" }),
     createdAt: now("created_at"),
   },

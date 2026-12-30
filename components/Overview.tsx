@@ -10,16 +10,16 @@ const ORDER = Object.keys(KIND) as Kind[];
 const byKind = (a: Piece, b: Piece) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind);
 
 export function Overview() {
-  const { s, go, need, check, openIdea, openPiece, setForm } = useRoom();
+  const { s, go, need, check, openIdea, openPreview, setForm } = useRoom();
   if (!s.ideas.length) return <Setup />;
   const n = (status: string) => s.pieces.filter((p) => p.status === status).length;
   const ready = s.pieces.filter((p) => p.status === "approved").sort(byKind);
   const drafts = [...check].sort(byKind);
   // One clear next step: finish drafts first, then decide on ideas, then post
   const next: [string, string, () => void] = drafts.length
-    ? [`${count(drafts.length, "draft")} ${drafts.length === 1 ? "is" : "are"} ready for your check.`, "Start checking", () => openPiece(drafts[0].id)]
+    ? [`${count(drafts.length, "draft")} ${drafts.length === 1 ? "is" : "are"} ready for your check.`, "Start checking", () => openPreview(drafts[0].id)]
     : need.length ? [`${count(need.length, "idea")} ${need.length === 1 ? "needs" : "need"} your decision.`, "Start deciding", () => openIdea(need[0].id)]
-    : ready.length ? [`${count(ready.length, "piece")} ${ready.length === 1 ? "is" : "are"} ready to post.`, "See what to post", () => openPiece(ready[0].id)]
+    : ready.length ? [`${count(ready.length, "piece")} ${ready.length === 1 ? "is" : "are"} ready to post.`, "See what to post", () => openPreview(ready[0].id)]
     : ["Nothing is waiting for you.", "Add an idea", () => setForm("idea")];
   const flow: [View, string, number][] = [
     ["ideas", "To decide", need.length], ["content", "To write", n("queued")], ["content", "To check", check.length],
@@ -47,7 +47,7 @@ export function Overview() {
           {!!campaigns.length && (
             <section>
               <div className="head"><h3>Drafts to check</h3></div>
-              <ul className="rows">{campaigns.map(({ i, d }) => <Row key={i.id} of="draft" title={i.headline} text={d.map((p) => KIND[p.kind]).join(", ")} onClick={() => openPiece(d[0].id)} />)}</ul>
+              <ul className="rows">{campaigns.map(({ i, d }) => <Row key={i.id} of="draft" title={i.headline} text={d.map((p) => KIND[p.kind]).join(", ")} onClick={() => openPreview(d[0].id)} />)}</ul>
             </section>
           )}
           {!!need.length && (
@@ -64,7 +64,7 @@ export function Overview() {
             <ul className="rows">
               {soon.map((p) => (
                 <li key={p.id}>
-                  <button className="row" onClick={() => openPiece(p.id)}><span className="soft date">{short(p.postOn!)}</span><span className="grow">{KIND[p.kind]}</span></button>
+                  <button className="row" onClick={() => openPreview(p.id)}><span className="soft date">{short(p.postOn!)}</span><span className="grow">{KIND[p.kind]}</span></button>
                 </li>
               ))}
             </ul>

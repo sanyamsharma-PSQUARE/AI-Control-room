@@ -13,7 +13,7 @@ function Item({ v }: { v: View }) {
   const I = VIEW_ICON[v];
   const n = v === "ideas" ? need.length : v === "content" ? check.length : 0;
   return (
-    <a className="item" href={v === "overview" ? "/" : `/${v}`} aria-current={v === view ? "page" : undefined}
+    <a className="item" href={v === "overview" ? "/" : `/${v}`} aria-current={v === (view === "preview" ? "content" : view) ? "page" : undefined}
       onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); document.querySelector<HTMLElement>("#more:popover-open")?.hidePopover(); go(v); }}>
       <I size={16} /><span>{VIEWS.find(([k]) => k === v)![1]}</span>{!!n && <i aria-label={`${n} waiting`}>{n}</i>}
     </a>

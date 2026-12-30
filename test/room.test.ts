@@ -9,6 +9,7 @@ import { Import, runImport } from "@/lib/import";
 import { funnel } from "@/lib/funnel";
 import * as t from "@/lib/schema";
 import { readState } from "@/lib/state";
+import { video } from "@/lib/video";
 import { fakeClaude, useTool } from "./fake-claude";
 
 let claude: Awaited<ReturnType<typeof fakeClaude>>;
@@ -25,6 +26,30 @@ afterAll(() => claude.close());
 beforeEach(async () => {
   const db = await getDb();
   for (const x of [t.job, t.notes, t.pieces, t.ideas, t.places, t.companies, t.rules, t.activity, t.weeks, t.settings]) await db.delete(x);
+});
+
+describe("video", () => {
+  test("shared links become something that plays", () => {
+    expect(video("https://drive.google.com/file/d/1AbC_def-9/view?usp=sharing")).toEqual({ kind: "frame", src: "https://drive.google.com/file/d/1AbC_def-9/preview" });
+    expect(video("https://drive.google.com/open?id=1AbC_def-9")?.src).toBe("https://drive.google.com/file/d/1AbC_def-9/preview");
+    for (const u of ["https://youtu.be/abcDEF12345", "https://www.youtube.com/watch?v=abcDEF12345", "https://youtube.com/shorts/abcDEF12345"]) expect(video(u)?.src).toBe("https://www.youtube-nocookie.com/embed/abcDEF12345");
+    expect(video("https://a.b/film.mp4")?.kind).toBe("file");
+    for (const u of ["javascript:alert(1)", "http://a.b/film.mp4", "https://drive.google.com.evil.com/file/d/1AbC_def-9/view", "x"]) expect(video(u)).toBeNull();
+  });
+  test("a new video goes to check, can be approved, and version 2 is checked again", async () => {
+    const idea = await newIdea();
+    await go({ type: "idea.status", id: idea, status: "approved" });
+    const id = `${idea}-film`, film = async () => (await readState("Asha")).pieces.find((p) => p.id === id)!;
+    await expect(go({ type: "piece.status", id, status: "approved" })).rejects.toThrow();
+    await go({ type: "piece.video", id, url: "https://a.b/1.mp4" });
+    expect((await film()).status).toBe("draft");
+    await go({ type: "piece.status", id, status: "approved" });
+    await go({ type: "piece.video", id, url: "https://a.b/2.mp4" });
+    expect(await film()).toMatchObject({ status: "draft", videoUrl: "https://a.b/2.mp4" });
+    await go({ type: "piece.video", id, url: null });
+    expect((await film()).status).toBe("locked");
+    await expect(go({ type: "piece.video", id: `${idea}-post`, url: "https://a.b/1.mp4" })).rejects.toThrow();
+  });
 });
 
 describe("places", () => {

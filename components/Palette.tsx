@@ -12,7 +12,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
   const [at, setAt] = useState(0);
   useEffect(() => { ref.current?.showModal(); }, []);
   const all: [Icon, string, string, () => void][] = [
-    ...VIEWS.filter(([v]) => v !== "claude").map(([v, name]): (typeof all)[number] => [ArrowRight, name, "Go to", () => go(v)]),
+    ...VIEWS.filter(([v]) => v !== "claude" && v !== "preview").map(([v, name]): (typeof all)[number] => [ArrowRight, name, "Go to", () => go(v)]),
     [Plus, "New idea", "Create", () => setForm("idea")], [Plus, "Add company", "Create", () => setForm("company")], [Plus, "Add place", "Create", () => setForm("place")],
     [Plus, "Add week", "Create", () => setForm("week")], [Plus, "New rule", "Create", () => setForm("rule")],
     ...(s.ai ? ([[ArrowRight, "Find ideas", "Claude", () => ask({ job: "ideas" })], [ArrowRight, "Find places", "Claude", () => ask({ job: "places" })], [ArrowRight, "Find companies", "Claude", () => ask({ job: "companies" })]] as typeof all) : []),

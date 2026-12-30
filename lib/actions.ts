@@ -17,6 +17,7 @@ export const Action = z.discriminatedUnion("type", [
   z.object({ type: z.literal("piece.text"), id, body: z.string().max(8000) }),
   z.object({ type: z.literal("piece.status"), id, status: z.enum(["draft", "approved", "live"]) }),
   z.object({ type: z.literal("piece.date"), id, postOn: day.nullable() }),
+  z.object({ type: z.literal("piece.video"), id, url: z.string().max(600).regex(/^https:\/\//).nullable() }),
   z.object({ type: z.literal("piece.place"), id, placeId: id.nullable() }),
   z.object({ type: z.literal("place.add"), name: line(80).min(1), who: line(200).default(""), how: line(300).default("") }),
   z.object({ type: z.literal("place.status"), id, status: z.enum(t.PLACE_STATUS) }),
@@ -81,7 +82,7 @@ export async function runAction(a: z.output<typeof Action>, by: string): Promise
       one(await db.update(t.pieces).set({ body: a.body }).where(eq(t.pieces.id, a.id)).returning());
       return {};
     case "piece.status": {
-      const p = one(await db.update(t.pieces).set({ status: a.status }).where(and(eq(t.pieces.id, a.id), sql`${t.pieces.body} <> ''`)).returning());
+      const p = one(await db.update(t.pieces).set({ status: a.status }).where(and(eq(t.pieces.id, a.id), sql`(${t.pieces.body} <> '' or ${t.pieces.videoUrl} is not null)`)).returning());
       const [i] = await db.select().from(t.ideas).where(eq(t.ideas.id, p.ideaId));
       await log(`${NAME[p.kind]} ${{ draft: "back to check", approved: "approved", live: "posted" }[a.status]}: “${i?.headline ?? ""}”`, by);
       return {};
@@ -89,6 +90,14 @@ export async function runAction(a: z.output<typeof Action>, by: string): Promise
     case "piece.date":
       one(await db.update(t.pieces).set({ postOn: a.postOn }).where(eq(t.pieces.id, a.id)).returning());
       return {};
+    case "piece.video": {
+      // A new video always goes back to check, and a posted one stays as it is
+      const p = one(await db.update(t.pieces).set({ videoUrl: a.url, status: a.url ? "draft" : sql`case when ${t.pieces.body} = '' then 'locked' else 'draft' end` })
+        .where(and(eq(t.pieces.id, a.id), eq(t.pieces.kind, "film"), sql`${t.pieces.status} <> 'live'`)).returning());
+      const [i] = await db.select().from(t.ideas).where(eq(t.ideas.id, p.ideaId));
+      await log(`${a.url ? "Added" : "Removed"} the video: “${i?.headline ?? ""}”`, by);
+      return {};
+    }
     case "piece.place":
       if (a.placeId) one(await db.select().from(t.places).where(eq(t.places.id, a.placeId)));
       one(await db.update(t.pieces).set({ placeId: a.placeId }).where(eq(t.pieces.id, a.id)).returning());

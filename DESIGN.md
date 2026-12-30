@@ -34,6 +34,10 @@ Host Grotesk. Three sizes, and nothing between them.
 - The filled button uses the action colour. One per screen.
 - No glows or gradients in the interface. The poster may have them, because it is an advert.
 
+## Preview
+- A piece is shown on the surface where people meet it: a feed post, an email, a chat, a phone screen.
+- That paper is always light, even in the dark theme. We never draw another company's logo.
+
 ## Shape
 - Buttons are pills. Fields and selected rows have 8px corners. Message boxes and menus have 12px, popups 16px.
 - Glass is only for things that float above the page: popups and menus.

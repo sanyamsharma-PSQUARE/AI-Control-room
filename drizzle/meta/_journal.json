@@ -15,6 +15,13 @@
       "when": 1798627078050,
       "tag": "0001_places",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798630117285,
+      "tag": "0002_video",
+      "breakpoints": true
     }
   ]
 }

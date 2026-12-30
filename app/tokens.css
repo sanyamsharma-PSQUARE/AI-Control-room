@@ -1,5 +1,5 @@
 /* The Psquare design system. Every colour, size and space in the app comes from here. See DESIGN.md. */
-:root {
+:root, .paper { /* .paper repeats the tokens, so it can stay light inside the dark theme */
   color-scheme: dark light;
 
   /* Colour. Neutrals carry the interface. The accent only means "selected" or "needs you". */

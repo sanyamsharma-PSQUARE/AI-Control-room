@@ -164,6 +164,38 @@ td { border-top: 1px solid var(--line); padding: var(--s2) var(--gap) var(--s2) 
 #week button { display: block; width: 100%; margin-top: var(--s1); padding: 4px var(--s1); border-radius: var(--r1); background: var(--raised); }
 #week button span { display: block; }
 
+/* Preview: each piece on the surface where people meet it. Paper is always light, like the real thing. */
+.stage { display: grid; justify-items: center; gap: var(--s3); padding: var(--s5) var(--s3); border: 1px solid var(--line); border-radius: var(--r3); background: var(--ground); }
+.stage > .tabs { margin-top: -40px; }
+.stage > p { text-align: center; max-width: 400px; }
+.alone { width: min(100%, 440px); }
+.paper { color-scheme: light; width: min(100%, 520px); overflow: hidden; border-radius: var(--r2); background: var(--sheet); color: var(--ink); overflow-wrap: anywhere; }
+.paper.slim { width: min(100%, 400px); }
+.paper.wide { width: min(100%, 600px); }
+.paper .poster { border-radius: 0; }
+.paper b { font: var(--strong); }
+.pad { padding: var(--s2) var(--s3); }
+.copy { white-space: pre-wrap; text-wrap: pretty; }
+.fold2, .fold3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.fold2 { -webkit-line-clamp: 2; }
+.who { display: flex; align-items: center; gap: 12px; padding: var(--s2) var(--s3); }
+.who + .pad { padding-top: 0; }
+.wide > .title { padding: var(--s3) var(--s3) 0; }
+.wide > .pad:last-child { padding-bottom: var(--s4); }
+.logo { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--action); color: var(--on-action); }
+.talk { padding: var(--s3); }
+.talk p { padding: 12px var(--s2); border-radius: var(--r3); background: var(--raised); }
+mark { background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.screen { width: min(100%, 320px); aspect-ratio: 9 / 16; overflow: hidden; border-radius: var(--r3); background: var(--raised); }
+.screen > * { display: block; width: 100%; height: 100%; border: 0; object-fit: contain; }
+#preview aside { position: sticky; top: 0; }
+#preview .now { display: flex; align-items: center; gap: var(--s1); margin: var(--s1) 0 var(--s3); color: var(--soft); }
+.fields { display: grid; gap: var(--s3); margin: var(--s4) 0; }
+.fields .pick.field, .fields .pick select { width: 100%; }
+#preview aside > .row { border-block: 1px solid var(--line); padding-block: var(--s2); }
+#top .back { margin: 0 -24px 0 -12px; }
+.link { text-decoration: underline; text-underline-offset: 4px; }
+
 /* Claude: a column of its own, on the same header line as the page */
 #chat { display: flex; flex-direction: column; min-height: 0; background: var(--ground); }
 #room[data-chat="closed"] #chat { display: none; }
@@ -250,6 +282,9 @@ td { border-top: 1px solid var(--line); padding: var(--s2) var(--gap) var(--s2) 
   #week li { min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); padding: var(--s1) 0; border-top-width: 1px; }
   #week li > span { width: 72px; white-space: nowrap; }
   #week button { width: auto; margin: 0; }
+  .stage { padding: var(--s3) var(--s2); }
+  .stage > .tabs { margin-top: -24px; }
+  #preview aside { position: static; }
   .stack thead { display: none; }
   .stack tr { display: block; border-top: 1px solid var(--line); padding: var(--s2) 0; }
   .stack td { display: block; border: 0; padding: 4px 0; }
