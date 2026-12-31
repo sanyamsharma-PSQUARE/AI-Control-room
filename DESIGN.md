@@ -32,7 +32,7 @@ Host Grotesk. Three sizes, and nothing between them.
 - Greys carry the interface: ground for the menu and Claude, sheet for the work.
 - Lilac only means "this needs you". Never use it as decoration.
 - The filled button uses the action colour. One per screen.
-- No glows or gradients in the interface. The poster may have them, because it is an advert.
+- No glows or gradients in the interface. The poster may have them, because it is an advert. The sign-in page has the violet lights and grain of the Psquare website, and is always dark.
 
 ## Preview
 - A piece is shown on the surface where people meet it: a feed post, an email, a chat, a phone screen.

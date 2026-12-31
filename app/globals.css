@@ -251,9 +251,15 @@ mark { background: none; color: var(--accent); text-decoration: underline; text-
 #toast button { min-height: 40px; text-decoration: underline; text-underline-offset: 4px; }
 
 /* Login */
-#login { min-height: 100dvh; display: grid; place-content: center; padding: var(--s2); }
+#login { position: relative; isolation: isolate; overflow: hidden; color-scheme: dark; min-height: 100dvh; display: grid; place-content: center; padding: var(--s2); background: var(--night); color: var(--ink); }
+.lights { position: absolute; inset: 0; z-index: -1; }
+.lights i { position: absolute; width: 90vmax; height: 56vmax; background: radial-gradient(closest-side, var(--violet), color-mix(in oklab, var(--violet) 56%, transparent) 40%, color-mix(in oklab, var(--violet) 16%, transparent) 72%, transparent); animation: drift 11s ease-in-out infinite alternate; }
+.lights i:first-child { top: -24vmax; right: -40vmax; rotate: 32deg; }
+.lights i:last-child { --violet: var(--plum); bottom: -28vmax; left: -48vmax; rotate: 24deg; opacity: 0.8; animation-duration: 14s; animation-direction: alternate-reverse; }
+.lights::after { content: ""; position: absolute; inset: 0; background: url("/grain.webp"); opacity: 0.08; mix-blend-mode: overlay; }
+@keyframes drift { from { transform: translate(-4%, -4%) scale(0.96); } to { transform: translate(4%, 6%) scale(1.08); } }
 #login form { width: min(360px, calc(100vw - 32px)); display: grid; gap: var(--s3); padding: var(--s4); border-radius: var(--r3); }
-#login .brand { padding: 0; }
+#login .brand { padding: 0; justify-content: center; margin-bottom: var(--s1); }
 #login .btn { height: 40px; justify-content: center; }
 .err:empty { display: none; }
 

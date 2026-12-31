@@ -1,5 +1,5 @@
 /* The Psquare design system. Every colour, size and space in the app comes from here. See DESIGN.md. */
-:root, .paper { /* .paper repeats the tokens, so it can stay light inside the dark theme */
+:root, .paper, .night { /* .paper always stays light and .night always dark, so both repeat the tokens */
   color-scheme: dark light;
 
   /* Colour. Neutrals carry the interface. The accent only means "selected" or "needs you". */
@@ -17,6 +17,11 @@
   --glass-edge: light-dark(#14131a1f, #ffffff1f);
   --veil: light-dark(#14131a40, #050408a6);
   --shadow: light-dark(#14131a26, #00000099);
+
+  /* The lights of the Psquare website. Only the sign-in page uses them. */
+  --night: #0f0e13;
+  --violet: #6f3ddb;
+  --plum: #7a22b4;
 
   /* Type: one text size, one title, one display. Medium weight is only for headings and buttons. */
   --display: 500 32px/40px "Host Grotesk Variable", system-ui, sans-serif;
@@ -50,7 +55,7 @@
   --slow: 240ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 @media (max-width: 760px) {
-  :root {
+  :root, .night {
     --body: 400 16px/24px "Host Grotesk Variable", system-ui, sans-serif;
     --strong: 500 16px/24px "Host Grotesk Variable", system-ui, sans-serif;
     --display: 500 28px/32px "Host Grotesk Variable", system-ui, sans-serif;
